@@ -736,12 +736,11 @@ return {
 				},
 			},
 			j_sholium_overclock = {
-				name = "Overclock",
+				name = "超頻",
 				text = {
-					"結束商店後上傳",
-					"一期{C:dark_edition}負片{}{C:attention}農錢教學{}",
-					"進入商店時產生",
-					"一個{C:dark_edition}負片易腐{}{C:attention}鈷小丑{}",
+					"每張小丑有",
+					"{C:green}#1#/#2#{}機率重新觸發",
+					"所有收入{X:gold,C:white}+67%{}",
 				},
 			},
 			j_sholium_parasite = {

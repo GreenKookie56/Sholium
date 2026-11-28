@@ -1434,18 +1434,15 @@ SMODS.Joker{ --Overclock
     key = "overclock",
     config = {
         extra = {
-            ignore = 0
+            odds = 3
         }
     },
     loc_txt = {
         ['name'] = 'Overclock',
         ['text'] = {
-            [1] = 'Create a {C:dark_edition}Negative{}',
-            [2] = '{C:attention}Boss Farming Guide{}',
-            [3] = 'at the end of {C:green}shop{},',
-            [4] = 'and a {C:dark_edition}Negative perishable{}',
-            [5] = '{C:attention}Cobalt Joker{}',
-            [6] = 'at the start of {C:green}shop{}'
+            [1] = 'Other held {C:attention}Joker{} each has',
+            [2] = '{C:green}#1# in #2#{} chance to retrigger',
+            [3] = 'All income is increased by {X:gold,C:white}67%{}'
         },
         ['unlock'] = {
             [1] = ''
@@ -1462,7 +1459,6 @@ SMODS.Joker{ --Overclock
     cost = 30,
     rarity = "sholium_peculiar",
     blueprint_compat = true,
-    demicoloncompat = true,
     eternal_compat = true,
     perishable_compat = false,
     unlocked = true,
@@ -1477,55 +1473,38 @@ SMODS.Joker{ --Overclock
           and true
       end,
 
-    calculate = function(self, card, context)
-        if context.ending_shop or context.forcetrigger then
-                return {
-                    func = function()
-                        local created_joker = true
-                        G.E_MANAGER:add_event(Event({
-                            func = function()
-                                local joker_card = SMODS.add_card({ set = 'Joker', key = 'j_sholium_bossfarmingguide' })
-                                if joker_card then
-                                    joker_card:set_edition("e_negative", true)
-                                    
-                                end
-                                
-                                return true
-                            end
-                        }))
-                        
-                        if created_joker then
-                            card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_plus_joker'), colour = G.C.BLUE})
-                        end
-                        return true
-                    end
-                }
-        end
+    loc_vars = function(self, info_queue, card)
+        local new_numerator, new_denominator = SMODS.get_probability_vars(card, 2, card.ability.extra.odds, 'j_sholium_overclock') 
+        return {vars = {new_numerator, new_denominator}}
+    end,
 
-        if context.starting_shop  then
-            return {
-                func = function()
-                    
-                    local created_joker = true
-                    G.E_MANAGER:add_event(Event({
-                        func = function()
-                            local joker_card = SMODS.add_card({ set = 'Joker', key = 'j_sholium_cobaltjoker' })
-                            if joker_card then
-                                joker_card:set_edition("e_negative", true)
-                                joker_card:add_sticker('perishable', true)
-                            end
-                            
-                            return true
-                        end
-                    }))
-                    
-                    if created_joker then
-                        card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_plus_joker'), colour = G.C.BLUE})
-                    end
-                    return true
-                end
-            }
-        end
+    calculate = function(self, card, context)
+		if context.retrigger_joker_check and not context.retrigger_joker and context.other_card ~= self and context.other_card.config.center.key:sub(-6) ~= 'catowl' then -- vrej
+            if SMODS.pseudorandom_probability(card, 'group_0_86561525', 2, card.ability.extra.odds, 'j_sholium_overclock', false) then
+                return {
+                    message = localize("k_again_ex"),
+                    repetitions = 1,
+                    card = card,
+                }
+            end
+		end
     end
 }
+
+local oldeasedollars = ease_dollars
+
+function ease_dollars(mod, instant)
+    if to_big(mod) > to_big(0) then
+        local mult = 1
+
+        for _, card in ipairs(SMODS.find_card("j_sholium_overclock")) do
+            mult = mult * 1.67
+        end
+
+        return oldeasedollars(mod * mult, instant)
+    end
+
+    return oldeasedollars(mod, instant)
+end -- stolen from ascensio
+
 end

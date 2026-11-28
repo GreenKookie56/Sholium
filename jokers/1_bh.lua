@@ -179,8 +179,7 @@ SMODS.Joker{ --Megalodon
         ['text'] = {
             [1] = 'This Joker gains {X:blue,C:white}X#2#{} Chips',
             [2] = 'when a {C:blue}Bonus Card{} is scored',
-            [3] = '{C:inactive}(Currently{} {X:blue,C:white}X#1#{}{C:inactive} Chips){}',
-            [4] = '{C:inactive}Art by 1.2m^2 Fungus Room{}'
+            [3] = '{C:inactive}(Currently{} {X:blue,C:white}X#1#{}{C:inactive} Chips){}'
         },
         ['unlock'] = {
             [1] = ''
