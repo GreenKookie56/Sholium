@@ -494,10 +494,10 @@ SMODS.Joker{ --Flavored Trades
     loc_txt = {
         ['name'] = 'Flavored Trades',
         ['text'] = {
-            [1] = 'This joker gains {C:blue}Chips{} equals',
+            [1] = 'This Joker gains {C:blue}Chips{} equals',
             [2] = 'the sell value of all held {C:attention}Jokers{}',
             [3] = 'at the end of shop',
-            [4] = '{C:inactive}(Currently {}{C:blue}+#1#{} {C:inactive}Chips){}'
+            [4] = '{C:inactive}(Currently {}{C:blue}+#1#{} {C:inactive}Chips, increases by {}{C:blue}+#2#{}{C:inactive}){}'
         },
         ['unlock'] = {
             [1] = ''
@@ -530,7 +530,11 @@ SMODS.Joker{ --Flavored Trades
       end,
 
     loc_vars = function(self, info_queue, card)
-        return {vars = {card.ability.extra.chips}}
+        local total = 0
+            for k, v in ipairs(G.jokers and G.jokers.cards or {}) do
+                total = total + v.sell_cost
+            end
+        return {vars = {card.ability.extra.chips, total}}
     end,
 
     calculate = function(self, card, context)

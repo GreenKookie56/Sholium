@@ -2042,14 +2042,14 @@ SMODS.Joker{ --hoglin
     key = "hoglin",
     config = {
         extra = {
-            mult = 12
+            mult = 6
         }
     },
     loc_txt = {
         ['name'] = 'Hoglin',
         ['text'] = {
-            [1] = '{C:red}+#1#{} Mult',
-            [2] = 'before hand starts scoring'
+            [1] = '{C:red}+#1#{} Mult before',
+            [2] = 'hand starts scoring'
         },
         ['unlock'] = {
             [1] = 'Unlocked by default.'

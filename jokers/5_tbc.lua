@@ -333,8 +333,9 @@ SMODS.Joker{ --Courier Cat
     loc_txt = {
         ['name'] = 'Courier Cat',
         ['text'] = {
-            [1] = 'Last played {C:diamonds}light-suited{} card',
-            [2] = 'gives {X:red,C:white}X#1#{} Mult when scored'
+            [1] = 'Last {C:diamonds}light-suited{} card',
+            [2] = 'in scoring hand gives',
+            [3] = '{X:red,C:white}X#1#{} Mult when scored'
         },
         ['unlock'] = {
             [1] = 'Unlocked by default.'

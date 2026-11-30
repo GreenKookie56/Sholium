@@ -247,7 +247,7 @@ SMODS.Joker{ --Nano-virus
     loc_txt = {
         ['name'] = 'Nano-virus',
         ['text'] = {
-            [1] = 'Rerolls and Items in shop',
+            [1] = 'Rerolls and items in shop',
             [2] = 'cost {C:money}$1{} less'
         },
         ['unlock'] = {
