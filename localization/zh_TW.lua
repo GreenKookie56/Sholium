@@ -415,7 +415,7 @@ return {
 					"離開商店時，這張小丑",
 					"獲得等同於所有",
 					"小丑出售價值的{C:blue}籌碼{}",
-					"{C:inactive}(目前{}{C:blue}+#1#{}{C:inactive}籌碼){}",
+					"{C:inactive}(目前{}{C:blue}+#1#{}{C:inactive}籌碼，下次成長{}{C:blue}+#1#{}{C:inactive}){}",
 				},
 			},
 			j_sholium_fletcher = {
