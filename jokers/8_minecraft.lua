@@ -2042,7 +2042,7 @@ SMODS.Joker{ --hoglin
     key = "hoglin",
     config = {
         extra = {
-            mult = 6
+            mult = 12
         }
     },
     loc_txt = {
