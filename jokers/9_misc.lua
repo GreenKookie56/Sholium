@@ -158,105 +158,7 @@ function Card:get_id()
     end
     return original_id
 end
-SMODS.Joker{ --Flash
-    key = "flash",
-    config = {
-        extra = {
-            xmult = 1,
-            ignore = 0
-        }
-    },
-    loc_txt = {
-        ['name'] = 'Flash',
-        ['text'] = {
-            [1] = 'Create a {C:attention}Flash Card{}',
-            [2] = 'when {C:green}shop{} is {C:attention}rerolled{}',
-            [3] = 'Each {C:attention}Flash Card{} gives {X:red,C:white}X#1#{} Mult',
-            [4] = 'increase {X:red,C:white}XMult{} value by {X:red,C:white}0.5{}',
-            [5] = 'when shop is rerolled'
-        },
-        ['unlock'] = {
-            [1] = 'Unlocked by default.'
-        }
-    },
-    pos = {
-        x = 7,
-        y = 1
-    },
-    display_size = {
-        w = 71 * 1, 
-        h = 95 * 1
-    },
-    cost = 20,
-    rarity = 4,
-    blueprint_compat = true,
-    demicoloncompat = true,
-    eternal_compat = true,
-    perishable_compat = true,
-    unlocked = true,
-    discovered = true,
-    atlas = 'CustomJokers',
-    soul_pos = {
-        x = 8,
-        y = 1
-    },
-    in_pool = function(self, args)
-          return (
-          not args 
-          or args.source ~= 'buf' and args.source ~= 'jud' and args.source ~= 'rif' and args.source ~= 'rta' and args.source ~= 'sou' and args.source ~= 'uta' and args.source ~= 'wra' 
-          or args.source == 'sho'
-          )
-          and true
-      end,
 
-    loc_vars = function(self, info_queue, card)
-        return {vars = {card.ability.extra.xmult}}
-    end,
-
-    calculate = function(self, card, context)
-        if context.reroll_shop or context.forcetrigger then
-                return {
-                    func = function()
-                    card.ability.extra.xmult = (card.ability.extra.xmult) + 0.5
-                    return true
-                end,
-                    extra = {
-                    func = function()
-                        
-                        local created_joker = false
-                        if #G.jokers.cards + G.GAME.joker_buffer < G.jokers.config.card_limit then
-                            created_joker = true
-                            G.GAME.joker_buffer = G.GAME.joker_buffer + 1
-                            G.E_MANAGER:add_event(Event({
-                                func = function()
-                                    local joker_card = SMODS.add_card({ set = 'Joker', key = 'j_flash' })
-                                    if joker_card then
-                                    end
-                                    G.GAME.joker_buffer = 0
-                                    return true
-                                end
-                            }))
-                        end
-                        if created_joker then
-                            card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_plus_joker'), colour = G.C.BLUE})
-                        end
-                        return true
-                    end,
-                    colour = G.C.BLUE
-                }
-            }
-        end
-        if context.other_joker  then
-            if (function()
-        return context.other_joker.config.center.key == "j_flash"
-    end)() then
-                return {
-                    Xmult = card.ability.extra.xmult
-                }
-            end
-        end
-    end
-}
 SMODS.Joker{ --Green Cookie
     key = "greencookie",
     config = {
@@ -304,6 +206,76 @@ SMODS.Joker{ --Green Cookie
                 card.ability.extra.mult = (card.ability.extra.mult) * card.ability.extra.multiplier
                 return {
                     mult = mult_value
+                }
+        end
+    end
+}
+SMODS.Joker{ --Issimo
+    key = "issimo",
+    config = {
+        extra = {
+            ante = 1,
+            cash = 50
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Issimo',
+        ['text'] = {
+            [1] = 'Earn {C:gold}$#2#{}, then{C:red} +#1#{} Ante when bought'
+        },
+        ['unlock'] = {
+            [1] = ''
+        }
+    },
+    pos = {
+        x = 8,
+        y = 2
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 1,
+    rarity = 1,
+    blueprint_compat = false,
+    demicoloncompat = true,
+    eternal_compat = false,
+    perishable_compat = true,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+    in_pool = function(self, args)
+          return (
+          not args 
+          or args.source ~= 'buf' and args.source ~= 'jud' and args.source ~= 'rif' and args.source ~= 'rta' and args.source ~= 'sou' and args.source ~= 'uta' and args.source ~= 'wra' 
+          or args.source == 'sho'
+          )
+          and true
+      end,
+
+    loc_vars = function(self, info_queue, card)
+        return {vars = {card.ability.extra.ante, card.ability.extra.cash}}
+    end,
+
+    calculate = function(self, card, context)
+        if context.buying_card and context.card.config.center.key == self.key and context.cardarea == G.jokers or context.forcetrigger then
+                return {
+                    dollars = card.ability.extra.cash,
+                    extra = {
+                        func = function()
+                    local mod = card.ability.extra.ante
+		ease_ante(mod)
+		G.E_MANAGER:add_event(Event({
+			func = function()
+				G.GAME.round_resets.blind_ante = G.GAME.round_resets.blind_ante + mod
+				return true
+			end,
+		}))
+                    return true
+                end,
+                            message = "Ante +" .. card.ability.extra.ante,
+                        colour = G.C.FILTER
+                        }
                 }
         end
     end
@@ -443,76 +415,6 @@ G.FUNCS.can_select_card = function(e)
 		can_select_card_ref(e)
 	end
 end
-SMODS.Joker{ --Issimo
-    key = "issimo",
-    config = {
-        extra = {
-            ante = 1,
-            cash = 50
-        }
-    },
-    loc_txt = {
-        ['name'] = 'Issimo',
-        ['text'] = {
-            [1] = 'Earn {C:gold}$#2#{}, then{C:red} +#1#{} Ante when bought'
-        },
-        ['unlock'] = {
-            [1] = ''
-        }
-    },
-    pos = {
-        x = 8,
-        y = 2
-    },
-    display_size = {
-        w = 71 * 1, 
-        h = 95 * 1
-    },
-    cost = 1,
-    rarity = 1,
-    blueprint_compat = false,
-    demicoloncompat = true,
-    eternal_compat = false,
-    perishable_compat = true,
-    unlocked = true,
-    discovered = true,
-    atlas = 'CustomJokers',
-    in_pool = function(self, args)
-          return (
-          not args 
-          or args.source ~= 'buf' and args.source ~= 'jud' and args.source ~= 'rif' and args.source ~= 'rta' and args.source ~= 'sou' and args.source ~= 'uta' and args.source ~= 'wra' 
-          or args.source == 'sho'
-          )
-          and true
-      end,
-
-    loc_vars = function(self, info_queue, card)
-        return {vars = {card.ability.extra.ante, card.ability.extra.cash}}
-    end,
-
-    calculate = function(self, card, context)
-        if context.buying_card and context.card.config.center.key == self.key and context.cardarea == G.jokers or context.forcetrigger then
-                return {
-                    dollars = card.ability.extra.cash,
-                    extra = {
-                        func = function()
-                    local mod = card.ability.extra.ante
-		ease_ante(mod)
-		G.E_MANAGER:add_event(Event({
-			func = function()
-				G.GAME.round_resets.blind_ante = G.GAME.round_resets.blind_ante + mod
-				return true
-			end,
-		}))
-                    return true
-                end,
-                            message = "Ante +" .. card.ability.extra.ante,
-                        colour = G.C.FILTER
-                        }
-                }
-        end
-    end
-}
 
 SMODS.Joker{ --Literally Cryptid
     key = "literallycryptid",
@@ -694,7 +596,203 @@ SMODS.Joker{ --Literally The Soul
         end
     end
 }
+SMODS.Joker{ --Cat Owl
+    key = "catowl",
+    config = {
+        extra = {
+            money = 7
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Cat Owl',
+        ['text'] = {
+            [1] = 'Earn {C:gold}$#1#{} whenever',
+            [2] = 'a {C:green}probability{} succeeds'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 4,
+        y = 16
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 5,
+    rarity = 2,
+    blueprint_compat = false,
+    demicoloncompat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
 
+    loc_vars = function(self, info_queue, card)
+        
+        return {vars = {card.ability.extra.money}}
+    end,
+    
+    calculate = function(self, card, context)
+        if context.pseudorandom_result and context.result or context.forcetrigger then
+            return {
+                func = function ()
+                    ease_dollars(card.ability.extra.money)
+                    return true
+                end,
+                message = "$"..tostring(card.ability.extra.money), colour = G.C.MONEY
+            }
+        end
+    end
+}
+SMODS.Joker{ --Pike
+    key = "pike",
+    config = {
+        extra = {
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Pike',
+        ['text'] = {
+            [1] = 'If first hand has exactly {C:attention}1{} scoring card,',
+            [2] = 'turn that card into a {C:attention}Steel Card{}'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 2,
+        y = 4
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 5,
+    rarity = 1,
+    blueprint_compat = false,
+    eternal_compat = true,
+    perishable_compat = true,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+
+    
+    calculate = function(self, card, context)
+        if context.before and G.GAME.current_round.hands_played == 0 and #context.scoring_hand == 1 then
+            for k, v in ipairs(context.full_hand) do
+                if k == 1 then
+                    v:set_ability(G.P_CENTERS["m_steel"])
+                    v:juice_up()
+                    card_eval_status_text(card, "extra", nil, nil, nil, { message = "Pike!"})
+                end
+            end
+        end
+    end
+}
+SMODS.Joker{ --Flash
+    key = "flash",
+    config = {
+        extra = {
+            xmult = 1,
+            ignore = 0
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Flash',
+        ['text'] = {
+            [1] = 'Create a {C:attention}Flash Card{}',
+            [2] = 'when {C:green}shop{} is {C:attention}rerolled{}',
+            [3] = 'Each {C:attention}Flash Card{} gives {X:red,C:white}X#1#{} Mult',
+            [4] = 'increase {X:red,C:white}XMult{} value by {X:red,C:white}0.5{}',
+            [5] = 'when shop is rerolled'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 7,
+        y = 1
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 20,
+    rarity = 4,
+    blueprint_compat = true,
+    demicoloncompat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+    soul_pos = {
+        x = 8,
+        y = 1
+    },
+    in_pool = function(self, args)
+          return (
+          not args 
+          or args.source ~= 'buf' and args.source ~= 'jud' and args.source ~= 'rif' and args.source ~= 'rta' and args.source ~= 'sou' and args.source ~= 'uta' and args.source ~= 'wra' 
+          or args.source == 'sho'
+          )
+          and true
+      end,
+
+    loc_vars = function(self, info_queue, card)
+        return {vars = {card.ability.extra.xmult}}
+    end,
+
+    calculate = function(self, card, context)
+        if context.reroll_shop or context.forcetrigger then
+                return {
+                    func = function()
+                    card.ability.extra.xmult = (card.ability.extra.xmult) + 0.5
+                    return true
+                end,
+                    extra = {
+                    func = function()
+                        
+                        local created_joker = false
+                        if #G.jokers.cards + G.GAME.joker_buffer < G.jokers.config.card_limit then
+                            created_joker = true
+                            G.GAME.joker_buffer = G.GAME.joker_buffer + 1
+                            G.E_MANAGER:add_event(Event({
+                                func = function()
+                                    local joker_card = SMODS.add_card({ set = 'Joker', key = 'j_flash' })
+                                    if joker_card then
+                                    end
+                                    G.GAME.joker_buffer = 0
+                                    return true
+                                end
+                            }))
+                        end
+                        if created_joker then
+                            card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_plus_joker'), colour = G.C.BLUE})
+                        end
+                        return true
+                    end,
+                    colour = G.C.BLUE
+                }
+            }
+        end
+        if context.other_joker  then
+            if (function()
+        return context.other_joker.config.center.key == "j_flash"
+    end)() then
+                return {
+                    Xmult = card.ability.extra.xmult
+                }
+            end
+        end
+    end
+}
 if Talisman then
 
 SMODS.Joker{ --Pudding Egg
