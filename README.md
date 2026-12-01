@@ -1,6 +1,6 @@
 # Welcome to Sholium!
 
-<img width="1920" height="1080" alt="sholium bg" src="https://github.com/user-attachments/assets/5fbffa77-7a2c-4242-81c7-ce962d3f8e99" />
+<img width="1920" height="1080" alt="sholium2_20261201155249" src="https://github.com/user-attachments/assets/d013e5f0-b145-4219-8c62-9fcc3ad8b6c0" />
 
 an unbalanced GreenKookie mod
 
