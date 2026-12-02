@@ -862,15 +862,14 @@ SMODS.Joker{ --Pop and Awe
     key = "popandawe",
     config = {
 		extra = {
-			chips = 8,
 			xchips = 3
 		}
     },
     loc_txt = {
         ['name'] = 'Pop and Awe',
         ['text'] = {
-            [1] = '{C:blue}-#1#{} Chips',
-            [2] = '{X:blue,C:white}X#2#{} Chips'
+            [1] = '{X:blue,C:white}X#1#{} Chips if scoring hand',
+            [2] = 'contains {C:attention}3{} or more cards'
         },
         ['unlock'] = {
             [1] = ''
@@ -896,21 +895,25 @@ SMODS.Joker{ --Pop and Awe
 	
     loc_vars = function(self, info_queue, card)
         
-        return {vars = {card.ability.extra.chips, card.ability.extra.xchips}}
+        return {vars = {card.ability.extra.xchips}}
     end,
 	
     calculate = function(self, card, context)
-        if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
+        if context.cardarea == G.jokers and context.joker_main then
+            if to_big(#context.scoring_hand) >= to_big(3) then
                 return {
-                    chips = -card.ability.extra.chips,
-                    extra = {
-                        x_chips = card.ability.extra.xchips,
-                        colour = G.C.DARK_EDITION
-                        }
+                    x_chips = card.ability.extra.xchips,
                 }
+            end
+        end
+        if context.forcetrigger then
+            return {
+                x_chips = card.ability.extra.xchips,
+            }
         end
     end
 }
+
 SMODS.Joker{ -- Quincy NFT
     key = "quincy_nft",
     config = {

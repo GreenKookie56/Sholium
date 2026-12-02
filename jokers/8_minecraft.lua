@@ -970,7 +970,7 @@ SMODS.Joker{ --toolsmith
     key = "toolsmith",
     config = {
         extra = {
-            mult_mod = 2,
+            mult_mod = 1,
             mult = 0
         }
     },
@@ -2768,7 +2768,7 @@ SMODS.Joker{ --hoglin
     key = "hoglin",
     config = {
         extra = {
-            mult = 12
+            mult = 6
         }
     },
     loc_txt = {

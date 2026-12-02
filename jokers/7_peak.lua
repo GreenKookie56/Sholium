@@ -544,7 +544,7 @@ SMODS.Joker{ -- Shelf fungus
     loc_txt = {
         ['name'] = 'Shelf Fungus',
         ['text'] = {
-            [1] = '{C:attention}-10%{} Blind Requirement',
+            [1] = '{C:attention}-8%{} Blind Requirement',
             [2] = 'for each {C:diamonds}light-suited{} card',
             [3] = 'discarded this round',
         },
@@ -581,8 +581,8 @@ SMODS.Joker{ -- Shelf fungus
                 return {
                     func = function()
                         if G.GAME.blind.in_blind then
-                            card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = '-10%', colour = G.C.GREEN})
-                            G.GAME.blind.chips = G.GAME.blind.chips * 0.9
+                            card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = '-8%', colour = G.C.GREEN})
+                            G.GAME.blind.chips = G.GAME.blind.chips * 0.92
                             G.GAME.blind.chip_text = number_format(G.GAME.blind.chips)
                             G.HUD_blind:recalculate()
                             return true
@@ -595,8 +595,8 @@ SMODS.Joker{ -- Shelf fungus
             return {
                 func = function()
                     if G.GAME.blind.in_blind then
-                        card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = '-10%', colour = G.C.GREEN})
-                        G.GAME.blind.chips = G.GAME.blind.chips * 0.9
+                        card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = '-8%', colour = G.C.GREEN})
+                        G.GAME.blind.chips = G.GAME.blind.chips * 0.92
                         G.GAME.blind.chip_text = number_format(G.GAME.blind.chips)
                         G.HUD_blind:recalculate()
                         return true
@@ -684,7 +684,7 @@ SMODS.Joker{ --Yellow Winterberry
     key = "yellowwinterberry",
     config = {
         extra = {
-            xmult = 4
+            xmult = 3
         }
     },
     loc_txt = {
@@ -742,7 +742,7 @@ SMODS.Joker{ --Ancient idol
     config = {
         extra = {
             slot_change = '1',
-            xmult = 3
+            xmult = 2.5
         }
     },
     loc_txt = {

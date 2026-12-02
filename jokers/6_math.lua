@@ -5,16 +5,17 @@ SMODS.Joker{ --Boundary
     loc_txt = {
         ['name'] = 'Boundary',
         ['text'] = {
-            [1] = 'lim {C:attention}n{} -> {X:dark_edition,C:white}+infinity{}',
-            [2] = '{X:red,C:white}X1.444667861^^n{} Mult',
-            [3] = '{C:inactive,s:0.6}Explanation: e^e^-1 has exactly {}',
-            [4] = '{C:inactive,s:0.6}1 fixed point for f(x)=a^x, which is e{}',
-            [5] = '{C:inactive,s:0.6}That means (e^e^-1)^^inf, or {}',
-            [6] = '{C:inactive,s:0.6}(e^e^-1)^(e^e^-1)^... stacking infinite times,{}',
-            [7] = '{C:inactive,s:0.6}does not scale past the fix point{}',
-            [8] = '{C:inactive,s:0.6}1.444667861 is an approximation of e^e^-1{}',
-            [9] = '{C:inactive,s:0.6}which has 2 fixed points for f(x)=a^x, {}',
-            [10] = '{C:inactive,s:0.6}which stacks to around 2.718{}'
+            [1] = 'If the {C:attention}highest{} and {C:attention}lowest{} rank',
+            [2] = 'in scoring hand are the same,',
+            [3] = 'lim {C:attention,s:0.8}n{}{s:0.8} -> {}{X:dark_edition,C:white}+infinity{}, {X:red,C:white}X1.444667861^^n{} Mult',
+            [4] = '{C:inactive,s:0.7}Explanation: e^e^-1 has exactly {}',
+            [5] = '{C:inactive,s:0.7}1 fixed point for f(x)=a^x, which is e{}',
+            [6] = '{C:inactive,s:0.7}That means (e^e^-1)^^inf, or {}',
+            [7] = '{C:inactive,s:0.7}(e^e^-1)^(e^e^-1)^... stacking infinite times,{}',
+            [8] = '{C:inactive,s:0.7}does not scale past the fix point{}',
+            [9] = '{C:inactive,s:0.7}1.444667861 is an approximation of e^e^-1{}',
+            [10] = '{C:inactive,s:0.7}which has 2 fixed points for f(x)=a^x, {}',
+            [11] = '{C:inactive,s:0.7}which stacks to around 2.718{}'
         },
         ['unlock'] = {
             [1] = ''
@@ -39,10 +40,25 @@ SMODS.Joker{ --Boundary
     atlas = 'CustomJokers',
 
     calculate = function(self, card, context)
-        if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
+        if context.cardarea == G.jokers and context.joker_main then
+            local low, high = context.scoring_hand[1].base.nominal, context.scoring_hand[1].base.nominal
+            for k, v in ipairs(context.scoring_hand) do
+                if v.base.nominal < low then
+                    low = v.base.nominal
+                elseif v.base.nominal > high then
+                    high = v.base.nominal
+                end
+            end
+            if high - low == 0 then
                 return {
                     Xmult = 2.718
                 }
+            end
+        end
+        if context.forcetrigger then
+            return {
+                Xmult = 2.718
+            }
         end
     end
 }
@@ -144,7 +160,7 @@ SMODS.Joker{ --Rotation Matrix
         h = 95 * 1
     },
     cost = 4,
-    rarity = 1,
+    rarity = 2,
     blueprint_compat = true,
     demicoloncompat = true,
     eternal_compat = true,
