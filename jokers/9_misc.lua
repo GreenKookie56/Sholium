@@ -202,11 +202,14 @@ SMODS.Joker{ --Green Cookie
 
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
-                local mult_value = card.ability.extra.mult
-                card.ability.extra.mult = (card.ability.extra.mult) * card.ability.extra.multiplier
-                return {
-                    mult = mult_value
-                }
+            if to_big then
+                card.ability.extra.mult = to_big(card.ability.extra.mult) * to_big(card.ability.extra.multiplier)
+            else
+                card.ability.extra.mult = card.ability.extra.mult * card.ability.extra.multiplier
+            end
+            return {
+                mult = lenient_bignum(card.ability.extra.mult)
+            }
         end
     end
 }

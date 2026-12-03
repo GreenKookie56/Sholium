@@ -958,8 +958,8 @@ SMODS.Joker{ -- Quincy NFT
     add_to_deck = function(self, card, context)
         if not from_debuff then
             card.ability.extra_value = (card.ability.extra_value or 0) + 4
-            card.sell_cost = 8
-        end -- bruh who made extra_value and sell_cost different things
+            card:set_cost()
+        end -- bruh who made extra_value and sell_cost different things -- apparently set_cost fixes that
     end,
 
     calculate = function(self, card, context)
@@ -1213,8 +1213,7 @@ SMODS.Joker{ --Tricky tracks
     key = "trickytracks",
     config = {
         extra = {
-            mult = 1,
-            scale = 0.3
+            mult = 1
         }
     },
     loc_txt = {
@@ -1249,48 +1248,36 @@ SMODS.Joker{ --Tricky tracks
     atlas = 'CustomJokers',
     
     loc_vars = function(self, info_queue, card)
-        
-        return {vars = {card.ability.extra.mult, card.ability.extra.scale}}
+        local scale = lenient_bignum(math.abs(3 - card.ability.extra.mult) * 0.1 + 0.1)
+        return {vars = {card.ability.extra.mult, scale}}
     end,
     
     calculate = function(self, card, context)
+        local scale = lenient_bignum(math.abs(3 - card.ability.extra.mult) * 0.1 + 0.1)
         if context.before and context.cardarea == G.jokers  and not context.blueprint then
             if context.scoring_name == "Three of a Kind" then
+                if to_big then
+                    card.ability.extra.mult = to_big(card.ability.extra.mult) + to_big(scale)
+                else
+                    card.ability.extra.mult = card.ability.extra.mult + scale
+                end
                 return {
-                    func = function()
-                        card.ability.extra.mult = lenient_bignum(card.ability.extra.mult) + lenient_bignum(card.ability.extra.scale)
-                        return true
-                    end,
-                    message = "Upgrade!",
-                    extra = {
-                        func = function()
-                            card.ability.extra.scale = lenient_bignum(math.abs(3 - card.ability.extra.mult) * 0.1 + 0.1)
-                            return true
-                        end,
-                        colour = G.C.BLUE
-                    }
+                    message = localize('k_upgrade_ex')
                 }
             end
         end
         if context.cardarea == G.jokers and context.joker_main  then
             return {
-                Xmult = card.ability.extra.mult
+                Xmult = lenient_bignum(card.ability.extra.mult)
             }
         end
         if context.forcetrigger then
+            if to_big then
+                card.ability.extra.mult = to_big(card.ability.extra.mult) + to_big(scale)
+            else
+                card.ability.extra.mult = card.ability.extra.mult + scale
+            end
             return {
-                func = function()
-                        card.ability.extra.mult = lenient_bignum(card.ability.extra.mult) + lenient_bignum(card.ability.extra.scale)
-                        return true
-                end,
-                message = localize('k_upgrade_ex'),
-                extra = {
-                    func = function()
-                        card.ability.extra.scale = lenient_bignum(math.abs(3 - card.ability.extra.mult) * 0.1 + 0.1)
-                        return true
-                    end,
-                    colour = G.C.BLUE
-                    },
                 Xmult = card.ability.extra.mult
                 }
         end
