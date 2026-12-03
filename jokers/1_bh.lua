@@ -171,7 +171,7 @@ SMODS.Joker{ --Megalodon
     config = {
         extra = {
             chips = 1,
-            scale = 1
+            scale = 0.5
         }
     },
     loc_txt = {

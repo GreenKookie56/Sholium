@@ -142,16 +142,16 @@ return {
 			j_sholium_boundary = {
 				name = "臨界",
 				text = {
-					"lim {C:attention}n{} -> {X:dark_edition,C:white}正無窮{}",
-					"{X:red,C:white}X1.444667861^^n{}倍率",
-					"{C:inactive,s:0.6}解釋:e^e^-1剛剛好有1個{}",
-					"{C:inactive,s:0.6}f(x)=a^x的不動點，即e{}",
-					"{C:inactive,s:0.6}這意味著(e^e^-1)^^正無窮，或{}",
-					"{C:inactive,s:0.6}(e^e^-1)^(e^e^-1)^...無限堆的指數塔{}",
-					"{C:inactive,s:0.6}不會發散出不動點之外{}",
-					"{C:inactive,s:0.6}1.444667861是e^e^-1的近似{}",
-					"{C:inactive,s:0.6}剛好有兩個f(x)=a^x的不動點{}",
-					"{C:inactive,s:0.6}其中數值較小者趨近於2.718{}",
+					"若牌型中最高和最低點數相同，",
+					"lim {C:attention}n{} -> {X:dark_edition,C:white}正無窮{},{X:red,C:white}X1.444667861^^n{}倍率",
+					"{C:inactive,s:0.7}解釋:e^e^-1剛剛好有1個{}",
+					"{C:inactive,s:0.7}f(x)=a^x的不動點，即e{}",
+					"{C:inactive,s:0.7}這意味著(e^e^-1)^^正無窮，或{}",
+					"{C:inactive,s:0.7}(e^e^-1)^(e^e^-1)^...無限堆的指數塔{}",
+					"{C:inactive,s:0.7}不會發散出不動點之外{}",
+					"{C:inactive,s:0.7}1.444667861是e^e^-1的近似{}",
+					"{C:inactive,s:0.7}剛好有兩個f(x)=a^x的不動點{}",
+					"{C:inactive,s:0.7}其中數值較小者趨近於2.718{}",
 				},
 			},
 			j_sholium_bow = {
@@ -804,8 +804,8 @@ return {
 			j_sholium_popandawe = {
 				name = "爆炸中請仰視",
 				text = {
-					"{C:blue}-#1#{}籌碼",
-					"{X:blue,C:white}X#2#{}籌碼",
+					"{X:blue,C:white}X#1#{}籌碼若計分的",
+					"牌數不小於{C:attention}3{}張",
 				},
 			},
 			j_sholium_pouakai = {
@@ -902,7 +902,7 @@ return {
 				name = "靈芝",
 				text = {
 					"棄置紅色牌時",
-					"{C:attention}-10%{}盲注大小",
+					"{C:attention}-8%{}盲注大小",
 				},
 			},
 			j_sholium_shulker = {

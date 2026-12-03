@@ -1,3 +1,5 @@
+-- untiered weapons
+
 SMODS.Joker{ --mace
     key = "mace",
     config = {
@@ -240,11 +242,745 @@ SMODS.Joker{ --Fishing rod
     end
 }
 
+-- misc
+
+SMODS.Joker{ --Cobblestone Generator
+    key = "cobble",
+    config = {
+        extra = {
+            chipsmod = 6,
+            chips = 0
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Cobblestone Generator',
+        ['text'] = {
+            [1] = 'This Joker gains {C:blue}+#1#{} Chips',
+            [2] = 'if played hand contains both scoring',
+            [3] = '{C:diamonds}light suited{} and {C:clubs}dark suited{} cards',
+            [4] = '{C:inactive}(Currently {}{C:blue}+#2#{}{C:inactive} Chips){}'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 0,
+        y = 10
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 4,
+    rarity = 1,
+    blueprint_compat = true,
+    demicoloncompat = true,
+    eternal_compat = true,
+    perishable_compat = false,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+    
+    loc_vars = function(self, info_queue, card)
+        
+        return {vars = {card.ability.extra.chipsmod, card.ability.extra.chips}}
+    end,
+    
+    calculate = function(self, card, context)
+        if context.before and context.cardarea == G.jokers  and not context.blueprint then
+            if ((function()
+                local count = 0
+                for _, playing_card in pairs(context.scoring_hand or {}) do
+                    if playing_card:is_suit("Spades") or playing_card:is_suit("Clubs") then
+                        count = count + 1
+                    end
+                end
+                return count >= 1
+            end)() and (function()
+                local count = 0
+                for _, playing_card in pairs(context.scoring_hand or {}) do
+                    if playing_card:is_suit("Hearts") or playing_card:is_suit("Diamonds") then
+                        count = count + 1
+                    end
+                end
+                return count >= 1
+            end)()) then
+                return {
+                    func = function()
+                        card.ability.extra.chips = (card.ability.extra.chips) + card.ability.extra.chipsmod
+                        return true
+                    end,
+                message = localize('k_upgrade_ex')
+                }
+            end
+        end
+        if context.cardarea == G.jokers and context.joker_main  then
+            return {
+                chips = card.ability.extra.chips
+            }
+        end
+        if context.forcetrigger then
+            card.ability.extra.chips = (card.ability.extra.chips) + card.ability.extra.chipsmod
+            return {
+                chips = card.ability.extra.chips
+            }
+        end
+    end
+}
+
+
+SMODS.Joker{ --Low Tier 1
+    key = "lowtier1",
+    config = {
+        extra = {
+            repetitions0 = 2
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Low Tier 1',
+        ['text'] = {
+            [1] = 'Retrigger each played {C:attention}Ace{} twice'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 1,
+        y = 13
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 6,
+    rarity = 2,
+    blueprint_compat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+    
+    calculate = function(self, card, context)
+        if context.repetition and context.cardarea == G.play  then
+            if context.other_card:get_id() == 14 then
+                return {
+                    repetitions = 2,
+                    message = localize('k_again_ex')
+                }
+            end
+        end
+    end
+}
+
+SMODS.Joker{ --High Tier 1
+    key = "hightier1",
+    config = {
+        extra = {
+            chips0 = 50,
+            mult0 = 10,
+            xmult0 = 1.5
+        }
+    },
+    loc_txt = {
+        ['name'] = 'High Tier 1',
+        ['text'] = {
+            [1] = 'Each played {C:attention}Ace{} counts as having',
+            [2] = 'all non {C:dark_edition}Negative{} vanilla editions'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 2,
+        y = 13
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 8,
+    rarity = 3,
+    blueprint_compat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+    
+    calculate = function(self, card, context)
+        if context.individual and context.cardarea == G.play  then
+            if context.other_card:get_id() == 14 then
+                return {
+                    chips = 50,
+                    extra = {
+                        mult = 10,
+                        extra = {
+                            Xmult = 1.5
+                        }
+                    }
+                }
+            end
+        end
+    end
+}
+
+SMODS.Joker{ --Solo
+    key = "solo",
+    config = {
+        extra = {
+            mult_mod = 3,
+            mult = 0,
+            odds = 2
+        }
+    },
+    loc_txt = {
+        ['name'] = '1v1',
+        ['text'] = {
+            [1] = '{C:green}#3# in #4#{} chance for',
+            [2] = 'this Joker to gain {C:red}+#1#{} Mult',
+            [3] = 'if played hand is {C:attention}High Card{}',
+            [4] = '{C:inactive}(Currently {}{C:red}+#2#{}{C:inactive} Mult){}'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 5,
+        y = 12
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 4,
+    rarity = 1,
+    blueprint_compat = true,
+    demicoloncompat = true,
+    eternal_compat = true,
+    perishable_compat = false,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+    
+    loc_vars = function(self, info_queue, card)
+        
+        local new_numerator, new_denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'j_sholium_solo') 
+        return {vars = {card.ability.extra.mult_mod, card.ability.extra.mult, new_numerator, new_denominator}}
+    end,
+    
+    calculate = function(self, card, context)
+        if context.before and context.cardarea == G.jokers  and not context.blueprint then
+            if context.scoring_name == "High Card" then
+                if SMODS.pseudorandom_probability(card, 'group_0_5482c4ab', 1, card.ability.extra.odds, 'j_sholium_solo', false) then
+                    return {
+                    func = function()
+                        card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.mult_mod
+                        return true
+                    end,
+                    message = localize('k_upgrade_ex')
+                    }
+                end
+            end
+        end
+        if context.cardarea == G.jokers and context.joker_main  then
+            return {
+                mult = card.ability.extra.mult
+            }
+        end
+        if context.forcetrigger then
+            card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.mult_mod
+            return {
+                mult = card.ability.extra.mult
+            }
+        end
+    end
+}
+
+
+SMODS.Joker{ --Party
+    key = "party",
+    config = {
+        extra = {
+            chips = 0,
+            jokercount = 0
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Party',
+        ['text'] = {
+            [1] = 'If the total amount of played and scoring cards',
+            [2] = '{C:attention}exceeds{} that of owned Jokers,',
+            [3] = 'This Joker gains {C:blue}3x{} the amount of',
+            [4] = 'owned Jokers to {C:blue}Chips{}',
+            [5] = '{C:inactive}(Currently {}{C:blue}+#1#{}{C:inactive} Chips){}'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 6,
+        y = 12
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 4,
+    rarity = 1,
+    blueprint_compat = true,
+    demicoloncompat = true,
+    eternal_compat = true,
+    perishable_compat = false,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+    
+    loc_vars = function(self, info_queue, card)
+        
+        return {vars = {card.ability.extra.chips, #(G.jokers and (G.jokers and G.jokers.cards or {}) or {})}}
+    end,
+    
+    calculate = function(self, card, context)
+        if context.before and context.cardarea == G.jokers  and not context.blueprint then
+            if to_big(#context.scoring_hand) > to_big(#(G.jokers and G.jokers.cards or {})) then
+                return {
+                    func = function()
+                        card.ability.extra.chips = (card.ability.extra.chips) + (#(G.jokers and G.jokers.cards or {})) * 3
+                        return true
+                    end,
+                    message = localize('k_upgrade_ex')
+                }
+            end
+        end
+        if context.cardarea == G.jokers and context.joker_main  then
+            return {
+                chips = card.ability.extra.chips
+            }
+        end
+        if context.forcetrigger then
+            card.ability.extra.chips = (card.ability.extra.chips) + (#(G.jokers and G.jokers.cards or {})) * 3
+            return {
+                chips = card.ability.extra.chips
+            }
+        end
+    end
+}
+
+
+-- tinkers construct
+SMODS.Joker{ --Cobalt Joker
+    key = "cobaltjoker",
+    config = {
+    },
+    loc_txt = {
+        ['name'] = 'Cobalt Joker',
+        ['text'] = {
+            [1] = '{C:attention}Retrigger{} the effect of',
+            [2] = 'Joker to the right'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 1,
+        y = 8
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 10,
+    rarity = 3,
+    blueprint_compat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+
+	calculate = function(self, card, context)
+
+        if context.retrigger_joker then 
+            return{
+                repetitions = 1,
+                retrigger_joker = retrigger_card
+            }
+        end
+		if context.retrigger_joker_check and not context.retrigger_joker and context.other_card ~= self then
+        local target_joker = nil
+        local my_pos = nil
+        for i = 1, #G.jokers.cards do
+            if G.jokers.cards[i] == card then
+                my_pos = i
+                break
+            end
+        end
+			if context.other_card == G.jokers.cards[my_pos + 1] then
+				return {
+					message = localize("k_again_ex"),
+					repetitions = 1,
+					card = card,
+				}
+			else
+				return nil, true
+			end
+		end
+	end,
+}
+
+SMODS.Joker{ --Copper Joker
+    key = "copperjoker",
+    config = {
+        extra = {
+            multiplier = 0.25,
+            base = 1
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Copper Joker',
+        ['text'] = {
+            [1] = '{X:red,C:white}X#1#{} Mult for each',
+            [2] = 'leftover hands',
+            [3] = '{C:inactive}(Currently{} {X:red,C:white}X#2#{} {C:inactive}Mult){}'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 0,
+        y = 8
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 6,
+    rarity = 1,
+    blueprint_compat = true,
+    demicoloncompat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+    
+    loc_vars = function(self, info_queue, card)
+        
+        return {vars = {card.ability.extra.multiplier, card.ability.extra.base + ((G.GAME.current_round.hands_left or 0)) * card.ability.extra.multiplier}}
+    end,
+    
+    calculate = function(self, card, context)
+        if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
+            return {
+                Xmult = lenient_bignum(card.ability.extra.base + (G.GAME.current_round.hands_left) * card.ability.extra.multiplier)
+            }
+        end
+    end
+}
+
+
+SMODS.Joker{ --Hepatizon Joker
+    key = "hepatizonjoker",
+    config = {
+        extra = {
+            rep = 0,
+            current = 0
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Hepatizon Joker',
+        ['text'] = {
+            [1] = 'Retrigger all played cards {C:attention}#1#{} time(s)',
+            [2] = 'Gains {C:attention}+1{} repetition after playing {C:attention}3{}',
+            [3] = 'consecutive hands that',
+            [4] = 'contains a {C:attention}Straight{} {C:inactive}(#2#/3){}',
+            [5] = '{C:inactive}Maximum of 10 retriggers{}'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 2,
+        y = 8
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 8,
+    rarity = 3,
+    blueprint_compat = true,
+    demicoloncompat = true,
+    eternal_compat = true,
+    perishable_compat = false,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+    
+    loc_vars = function(self, info_queue, card)
+        
+        return {vars = {card.ability.extra.rep, card.ability.extra.current}}
+    end,
+    
+    calculate = function(self, card, context)
+        if context.before and context.cardarea == G.jokers  and not context.blueprint then
+            if (next(context.poker_hands["Straight"]) and to_big(card.ability.extra.current) < to_big(2)) then
+                return {
+                    func = function()
+                        card.ability.extra.current = (card.ability.extra.current) + 1
+                        return true
+                    end,
+                    message = localize('k_upgrade_ex')
+                }
+            elseif (next(context.poker_hands["Straight"]) and to_big(card.ability.extra.current) >= to_big(2)) then
+                return {
+                    func = function()
+                        card.ability.extra.current = 0
+                        return true
+                    end,
+                    message = localize('k_upgrade_ex'),
+                    extra = {
+                        func = function()
+                            card.ability.extra.rep = math.min(10, (card.ability.extra.rep) + 1)
+                            return true
+                        end,
+                        colour = G.C.GREEN
+                    }
+                }
+            elseif not (next(context.poker_hands["Straight"])) then
+                return {
+                    func = function()
+                        card.ability.extra.current = 0
+                        return true
+                    end,
+                    message = localize('k_reset')
+                }
+            end
+        end
+        if context.forcetrigger then
+            return {
+            func = function()
+                card.ability.extra.rep = math.min(10, (card.ability.extra.rep) + 1)
+                return true
+            end,
+            message = localize('k_upgrade_ex')
+            }
+        end
+        if context.repetition and context.cardarea == G.play and to_big(card.ability.extra.rep) > to_big(0) then
+            return {
+                repetitions = math.min(10, (card.ability.extra.rep)),
+                message = localize('k_again_ex')
+            }
+        end
+    end
+}
+
+SMODS.Joker{ --Nahuatl Joker
+    key = "nahuatljoker",
+    config = {
+        extra = {
+            mod = 1,
+            mult = 0
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Nahuatl Joker',
+        ['text'] = {
+            [1] = 'if played hand is exactly {C:attention}3{} cards,',
+            [2] = 'This Joker gains {C:mult}+#1#{} Mult and reduces',
+            [3] = 'rank of each played card by {C:attention}1{}',
+            [4] = 'every time it is triggered',
+            [5] = '{C:inactive}(Currently{} {C:red}+#2#{} {C:inactive}Mult){}'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 9,
+        y = 6
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 6,
+    rarity = 2,
+    blueprint_compat = false,
+    demicoloncompat = true,
+    eternal_compat = true,
+    perishable_compat = false,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+
+    loc_vars = function(self, info_queue, card)
+        
+        return {vars = {card.ability.extra.mod, card.ability.extra.mult}}
+    end,
+    
+    calculate = function(self, card, context)
+       if context.individual and context.cardarea == G.play and to_big(#context.full_hand) == to_big(3) then
+            local scored_card = context.other_card
+            G.E_MANAGER:add_event(Event({
+                func = function()
+                    assert(SMODS.modify_rank(scored_card, -1))
+                    return true
+                end
+            }))
+            card.ability.extra.mult = lenient_bignum(card.ability.extra.mult + card.ability.extra.mod)
+        end
+        if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
+            return {
+                mult = lenient_bignum(card.ability.extra.mult)
+            }
+        end
+    end
+}
+
+
+SMODS.Joker{ --Rose Gold Joker
+    key = "rosegoldjoker",
+    config = {
+        extra = {
+			chips = 0.7,
+			immutable = {
+                slots = 2
+			}
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Rose Gold Joker',
+        ['text'] = {
+            [1] = '{C:attention}+#2#{} Joker slots',
+            [2] = '{X:chips,C:white}X#1#{} Chips'
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 8,
+        y = 6
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 6,
+    rarity = 2,
+    blueprint_compat = false,
+    eternal_compat = true,
+    perishable_compat = false,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+
+    loc_vars = function(self, info_queue, card)
+        
+        return {vars = {card.ability.extra.chips, card.ability.extra.immutable.slots}}
+    end,
+    
+    calculate = function(self, card, context)
+        if context.cardarea == G.jokers and context.joker_main and not context.blueprint then
+            return {
+                x_chips = card.ability.extra.chips
+            }
+        end
+    end,
+
+    add_to_deck = function(self, card, from_debuff)
+        G.jokers.config.card_limits.mod = G.jokers.config.card_limits.mod + card.ability.extra.immutable.slots
+    end,
+
+    remove_from_deck = function(self, card, from_debuff)
+        G.jokers.config.card_limits.mod = G.jokers.config.card_limits.mod - card.ability.extra.immutable.slots
+    end
+}
+local check_for_buy_space_ref = G.FUNCS.check_for_buy_space
+G.FUNCS.check_for_buy_space = function(card)
+    if card.config.center.key == "j_sholium_rosegoldjoker" then -- ignore slot limit when bought
+        return true
+    end
+    return check_for_buy_space_ref(card)
+end
+
+local can_select_card_ref = G.FUNCS.can_select_card
+G.FUNCS.can_select_card = function(e)
+	if e.config.ref_table.config.center.key == "j_sholium_rosegoldjoker" then
+		e.config.colour = G.C.GREEN
+		e.config.button = "use_card"
+	else
+		can_select_card_ref(e)
+	end
+end
+SMODS.Joker{ --Manyullyn Joker
+    key = "manyullynjoker",
+    config = {
+        extra = {
+            mult = 1,
+            mod = 0.03
+        }
+    },
+    loc_txt = {
+        ['name'] = 'Manyullyn Joker',
+        ['text'] = {
+            [1] = 'When each played card is scored,',
+            [2] = '{X:red,C:white}X#1#{} Mult and increase this by {X:red,C:white}#2#{}',
+        },
+        ['unlock'] = {
+            [1] = 'Unlocked by default.'
+        }
+    },
+    pos = {
+        x = 3,
+        y = 8
+    },
+    display_size = {
+        w = 71 * 1, 
+        h = 95 * 1
+    },
+    cost = 20,
+    rarity = 4,
+    blueprint_compat = true,
+    demicoloncompat = true,
+    eternal_compat = true,
+    perishable_compat = false,
+    unlocked = true,
+    discovered = true,
+    atlas = 'CustomJokers',
+    
+    loc_vars = function(self, info_queue, card)
+        
+        return {vars = {card.ability.extra.mult, card.ability.extra.mod}}
+    end,
+    
+    calculate = function(self, card, context)
+        if context.individual and context.cardarea == G.play or context.forcetrigger then
+            card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.mod
+            return {
+                Xmult = card.ability.extra.mult
+            }
+        end
+    end
+}
+
+-- 1.14 update
+
 SMODS.Joker{ --toolsmith
     key = "toolsmith",
     config = {
         extra = {
-            mult_mod = 2,
+            mult_mod = 1,
             mult = 0
         }
     },
@@ -2042,7 +2778,7 @@ SMODS.Joker{ --hoglin
     key = "hoglin",
     config = {
         extra = {
-            mult = 12
+            mult = 6
         }
     },
     loc_txt = {
@@ -2403,332 +3139,3 @@ SMODS.Joker{ --Wither
     end
 }
 
--- misc
-
-SMODS.Joker{ --Cobblestone Generator
-    key = "cobble",
-    config = {
-        extra = {
-            chipsmod = 6,
-            chips = 0
-        }
-    },
-    loc_txt = {
-        ['name'] = 'Cobblestone Generator',
-        ['text'] = {
-            [1] = 'This Joker gains {C:blue}+#1#{} Chips',
-            [2] = 'if played hand contains both scoring',
-            [3] = '{C:diamonds}light suited{} and {C:clubs}dark suited{} cards',
-            [4] = '{C:inactive}(Currently {}{C:blue}+#2#{}{C:inactive} Chips){}'
-        },
-        ['unlock'] = {
-            [1] = 'Unlocked by default.'
-        }
-    },
-    pos = {
-        x = 0,
-        y = 10
-    },
-    display_size = {
-        w = 71 * 1, 
-        h = 95 * 1
-    },
-    cost = 4,
-    rarity = 1,
-    blueprint_compat = true,
-    demicoloncompat = true,
-    eternal_compat = true,
-    perishable_compat = false,
-    unlocked = true,
-    discovered = true,
-    atlas = 'CustomJokers',
-    
-    loc_vars = function(self, info_queue, card)
-        
-        return {vars = {card.ability.extra.chipsmod, card.ability.extra.chips}}
-    end,
-    
-    calculate = function(self, card, context)
-        if context.before and context.cardarea == G.jokers  and not context.blueprint then
-            if ((function()
-                local count = 0
-                for _, playing_card in pairs(context.scoring_hand or {}) do
-                    if playing_card:is_suit("Spades") or playing_card:is_suit("Clubs") then
-                        count = count + 1
-                    end
-                end
-                return count >= 1
-            end)() and (function()
-                local count = 0
-                for _, playing_card in pairs(context.scoring_hand or {}) do
-                    if playing_card:is_suit("Hearts") or playing_card:is_suit("Diamonds") then
-                        count = count + 1
-                    end
-                end
-                return count >= 1
-            end)()) then
-                return {
-                    func = function()
-                        card.ability.extra.chips = (card.ability.extra.chips) + card.ability.extra.chipsmod
-                        return true
-                    end,
-                message = localize('k_upgrade_ex')
-                }
-            end
-        end
-        if context.cardarea == G.jokers and context.joker_main  then
-            return {
-                chips = card.ability.extra.chips
-            }
-        end
-        if context.forcetrigger then
-            card.ability.extra.chips = (card.ability.extra.chips) + card.ability.extra.chipsmod
-            return {
-                chips = card.ability.extra.chips
-            }
-        end
-    end
-}
-
-
-SMODS.Joker{ --Low Tier 1
-    key = "lowtier1",
-    config = {
-        extra = {
-            repetitions0 = 2
-        }
-    },
-    loc_txt = {
-        ['name'] = 'Low Tier 1',
-        ['text'] = {
-            [1] = 'Retrigger each played {C:attention}Ace{} twice'
-        },
-        ['unlock'] = {
-            [1] = 'Unlocked by default.'
-        }
-    },
-    pos = {
-        x = 1,
-        y = 13
-    },
-    display_size = {
-        w = 71 * 1, 
-        h = 95 * 1
-    },
-    cost = 6,
-    rarity = 2,
-    blueprint_compat = true,
-    eternal_compat = true,
-    perishable_compat = true,
-    unlocked = true,
-    discovered = true,
-    atlas = 'CustomJokers',
-    
-    calculate = function(self, card, context)
-        if context.repetition and context.cardarea == G.play  then
-            if context.other_card:get_id() == 14 then
-                return {
-                    repetitions = 2,
-                    message = localize('k_again_ex')
-                }
-            end
-        end
-    end
-}
-
-SMODS.Joker{ --High Tier 1
-    key = "hightier1",
-    config = {
-        extra = {
-            chips0 = 50,
-            mult0 = 10,
-            xmult0 = 1.5
-        }
-    },
-    loc_txt = {
-        ['name'] = 'High Tier 1',
-        ['text'] = {
-            [1] = 'Each played {C:attention}Ace{} counts as having',
-            [2] = 'all non {C:dark_edition}Negative{} vanilla editions'
-        },
-        ['unlock'] = {
-            [1] = 'Unlocked by default.'
-        }
-    },
-    pos = {
-        x = 2,
-        y = 13
-    },
-    display_size = {
-        w = 71 * 1, 
-        h = 95 * 1
-    },
-    cost = 8,
-    rarity = 3,
-    blueprint_compat = true,
-    eternal_compat = true,
-    perishable_compat = true,
-    unlocked = true,
-    discovered = true,
-    atlas = 'CustomJokers',
-    
-    calculate = function(self, card, context)
-        if context.individual and context.cardarea == G.play  then
-            if context.other_card:get_id() == 14 then
-                return {
-                    chips = 50,
-                    extra = {
-                        mult = 10,
-                        extra = {
-                            Xmult = 1.5
-                        }
-                    }
-                }
-            end
-        end
-    end
-}
-
-SMODS.Joker{ --Solo
-    key = "solo",
-    config = {
-        extra = {
-            mult_mod = 3,
-            mult = 0,
-            odds = 2
-        }
-    },
-    loc_txt = {
-        ['name'] = '1v1',
-        ['text'] = {
-            [1] = '{C:green}#3# in #4#{} chance for',
-            [2] = 'this Joker to gain {C:red}+#1#{} Mult',
-            [3] = 'if played hand is {C:attention}High Card{}',
-            [4] = '{C:inactive}(Currently {}{C:red}+#2#{}{C:inactive} Mult){}'
-        },
-        ['unlock'] = {
-            [1] = 'Unlocked by default.'
-        }
-    },
-    pos = {
-        x = 5,
-        y = 12
-    },
-    display_size = {
-        w = 71 * 1, 
-        h = 95 * 1
-    },
-    cost = 4,
-    rarity = 1,
-    blueprint_compat = true,
-    demicoloncompat = true,
-    eternal_compat = true,
-    perishable_compat = false,
-    unlocked = true,
-    discovered = true,
-    atlas = 'CustomJokers',
-    
-    loc_vars = function(self, info_queue, card)
-        
-        local new_numerator, new_denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'j_sholium_solo') 
-        return {vars = {card.ability.extra.mult_mod, card.ability.extra.mult, new_numerator, new_denominator}}
-    end,
-    
-    calculate = function(self, card, context)
-        if context.before and context.cardarea == G.jokers  and not context.blueprint then
-            if context.scoring_name == "High Card" then
-                if SMODS.pseudorandom_probability(card, 'group_0_5482c4ab', 1, card.ability.extra.odds, 'j_sholium_solo', false) then
-                    return {
-                    func = function()
-                        card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.mult_mod
-                        return true
-                    end,
-                    message = localize('k_upgrade_ex')
-                    }
-                end
-            end
-        end
-        if context.cardarea == G.jokers and context.joker_main  then
-            return {
-                mult = card.ability.extra.mult
-            }
-        end
-        if context.forcetrigger then
-            card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.mult_mod
-            return {
-                mult = card.ability.extra.mult
-            }
-        end
-    end
-}
-
-
-SMODS.Joker{ --Party
-    key = "party",
-    config = {
-        extra = {
-            chips = 0,
-            jokercount = 0
-        }
-    },
-    loc_txt = {
-        ['name'] = 'Party',
-        ['text'] = {
-            [1] = 'If the total amount of played and scoring cards',
-            [2] = '{C:attention}exceeds{} that of owned Jokers,',
-            [3] = 'This Joker gains {C:blue}3x{} the amount of',
-            [4] = 'owned Jokers to {C:blue}Chips{}',
-            [5] = '{C:inactive}(Currently {}{C:blue}+#1#{}{C:inactive} Chips){}'
-        },
-        ['unlock'] = {
-            [1] = 'Unlocked by default.'
-        }
-    },
-    pos = {
-        x = 6,
-        y = 12
-    },
-    display_size = {
-        w = 71 * 1, 
-        h = 95 * 1
-    },
-    cost = 4,
-    rarity = 1,
-    blueprint_compat = true,
-    demicoloncompat = true,
-    eternal_compat = true,
-    perishable_compat = false,
-    unlocked = true,
-    discovered = true,
-    atlas = 'CustomJokers',
-    
-    loc_vars = function(self, info_queue, card)
-        
-        return {vars = {card.ability.extra.chips, #(G.jokers and (G.jokers and G.jokers.cards or {}) or {})}}
-    end,
-    
-    calculate = function(self, card, context)
-        if context.before and context.cardarea == G.jokers  and not context.blueprint then
-            if to_big(#context.scoring_hand) > to_big(#(G.jokers and G.jokers.cards or {})) then
-                return {
-                    func = function()
-                        card.ability.extra.chips = (card.ability.extra.chips) + (#(G.jokers and G.jokers.cards or {})) * 3
-                        return true
-                    end,
-                    message = localize('k_upgrade_ex')
-                }
-            end
-        end
-        if context.cardarea == G.jokers and context.joker_main  then
-            return {
-                chips = card.ability.extra.chips
-            }
-        end
-        if context.forcetrigger then
-            card.ability.extra.chips = (card.ability.extra.chips) + (#(G.jokers and G.jokers.cards or {})) * 3
-            return {
-                chips = card.ability.extra.chips
-            }
-        end
-    end
-}
