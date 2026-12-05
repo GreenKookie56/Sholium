@@ -660,8 +660,8 @@ SMODS.Joker{ --Pike
     loc_txt = {
         ['name'] = 'Pike',
         ['text'] = {
-            [1] = 'If first hand has exactly {C:attention}1{} scoring card,',
-            [2] = 'turn that card into a {C:attention}Steel Card{}'
+            [1] = 'If first hand is exactly {C:attention}1{} card,',
+            [2] = 'turn it into a {C:attention}Steel Card{}'
         },
         ['unlock'] = {
             [1] = 'Unlocked by default.'
@@ -686,7 +686,7 @@ SMODS.Joker{ --Pike
 
     
     calculate = function(self, card, context)
-        if context.before and G.GAME.current_round.hands_played == 0 and #context.scoring_hand == 1 then
+        if context.before and G.GAME.current_round.hands_played == 0 and #context.full_hand == 1 then
             for k, v in ipairs(context.full_hand) do
                 if k == 1 then
                     v:set_ability(G.P_CENTERS["m_steel"])
