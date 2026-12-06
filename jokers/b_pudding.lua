@@ -71,13 +71,13 @@ SMODS.Joker{ --Samurai
             else
                 card.ability.extra.scored = 0
                 return {
-                    Xmult = card.ability.extra.xmult
+                    Xmult = lenient_bignum(card.ability.extra.xmult)
                 }
             end
         end
         if context.forcetrigger then
             return {
-                Xmult = card.ability.extra.xmult
+                Xmult = lenient_bignum(card.ability.extra.xmult)
             }
         end
     end
@@ -184,7 +184,7 @@ SMODS.Joker{ --Loaf
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main  then
             return {
-                chips = card.ability.extra.chips
+                chips = lenient_bignum(card.ability.extra.chips)
             }
         end
         if context.end_of_round and context.game_over == false and context.main_eval  and not context.blueprint then
@@ -200,7 +200,7 @@ SMODS.Joker{ --Loaf
         if context.forcetrigger then
             card.ability.extra.chips = (card.ability.extra.chips) + ((G.GAME.current_round.hands_left or 0) + (G.GAME.current_round.discards_left or 0)) * card.ability.extra.chips_mod
             return {
-                chips = card.ability.extra.chips
+                chips = lenient_bignum(card.ability.extra.chips)
             }
         end
     end
@@ -251,24 +251,23 @@ SMODS.Joker{ --Tom
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play  and not context.blueprint then
             if context.other_card:get_id() == 4 then
-                return {
-                    func = function()
-                    card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.mult_mod
-                        return true
-                    end,
-                    message = localize('k_upgrade_ex')
-                }
+                SMODS.scale_card(card,{
+                    ref_table = card.ability.extra,
+                    ref_value = "mult",
+                    scalar_value = "mult_mod",
+                    message_colour = G.C.RED
+                })
             end
         end
         if context.cardarea == G.jokers and context.joker_main  then
             return {
-                mult = card.ability.extra.mult
+                mult = lenient_bignum(card.ability.extra.mult)
             }
         end
         if context.forcetrigger then
             card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.mult_mod
             return {
-                mult = card.ability.extra.mult
+                mult = lenient_bignum(card.ability.extra.mult)
             }
         end
     end
@@ -376,16 +375,12 @@ SMODS.Joker{ --King George
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play  and not context.blueprint then
             if context.other_card:is_suit("Diamonds") then
-                return {
-                    func = function()
-                    card.ability.extra.eor = lenient_bignum(card.ability.extra.eor) + lenient_bignum(card.ability.extra.eor_mod)
-                    return true
-                end,
-                    message = localize('k_upgrade_ex'),
-                    extra = {
-                        colour = G.C.MONEY
-                    }
-                }
+                SMODS.scale_card(card, {
+                    ref_table = card.ability.extra,
+                    ref_value = "eor",
+                    scalar_value = "eor_mod",
+                    message_colour = G.C.MONEY,
+                })
             end
         end
         if context.forcetrigger then
@@ -446,13 +441,13 @@ SMODS.Joker{ --:scaredface:
         if context.individual and context.cardarea == G.play  then
             if context.other_card:is_suit("Diamonds") then
                 return {
-                    chips = card.ability.extra.chips
+                    chips = lenient_bignum(card.ability.extra.chips)
                 }
             end
         end
         if context.forcetrigger then
             return {
-                chips = card.ability.extra.chips
+                chips = lenient_bignum(card.ability.extra.chips)
             }
         end
     end
@@ -550,7 +545,7 @@ SMODS.Joker{ --George Hoppers Fan
                 context.other_joker.config.center.key == "j_sholium_kingscouncil"
             then
                 return {
-                    Xmult = card.ability.extra.xmult
+                    Xmult = lenient_bignum(card.ability.extra.xmult)
                 }
             end
         end
@@ -630,19 +625,18 @@ SMODS.Joker{ --Kings Council
                     message = localize('k_reset')
                 }
             elseif to_big(#context.scoring_hand) > to_big(2) then
-                return {
-                    func = function()
-                        card.ability.extra.xmult = (card.ability.extra.xmult) + card.ability.extra.xmult_mod
-                        return true
-                    end,
-                    message = localize('k_upgrade_ex')
-                }
+                SMODS.scale_card(card, {
+                    ref_table = card.ability.extra,
+                    ref_value = "xmult",
+                    scalar_value = "xmult_mod",
+                    message_colour = G.C.RED,
+                })
             end
         end
         if context.cardarea == G.jokers and context.joker_main  then
-            if card.ability.extra.xmult > 0 then
+            if to_big(card.ability.extra.xmult) > to_big(0) then
                 return {
-                Xmult = card.ability.extra.xmult
+                Xmult = lenient_bignum(card.ability.extra.xmult)
                 }
             else
                 return {
@@ -653,9 +647,9 @@ SMODS.Joker{ --Kings Council
         end
         if context.forcetrigger then
             card.ability.extra.xmult = (card.ability.extra.xmult) + card.ability.extra.xmult_mod
-            if card.ability.extra.xmult > 0 then
+            if to_big(card.ability.extra.xmult) > to_big(0) then
                 return {
-                Xmult = card.ability.extra.xmult
+                Xmult = lenient_bignum(card.ability.extra.xmult)
                 }
             else
                 return {

@@ -40,7 +40,7 @@ SMODS.Joker{ --Adasaurus
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play or context.forcetrigger then
                 return {
-                    mult = card.ability.extra.mult
+                    mult = lenient_bignum(card.ability.extra.mult)
                 }
         end
     end
@@ -50,7 +50,6 @@ SMODS.Joker{ --Barracuda
     key = "barracuda",
     config = {
         extra = {
-            repetitions = 1
         }
     },
     loc_txt = {
@@ -84,7 +83,7 @@ SMODS.Joker{ --Barracuda
         if context.repetition and context.cardarea == G.play  then
             if (context.other_card:get_id() == 6 or context.other_card:get_id() == 7 or context.other_card:get_id() == 8 or context.other_card:get_id() == 9 or context.other_card:get_id() == 10) then
                 return {
-                    repetitions = card.ability.extra.repetitions,
+                    repetitions = 1,
                     message = "Again!"
                 }
             end
@@ -160,7 +159,7 @@ SMODS.Joker{ --Giganotosaurus
         end
         if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
                 return {
-                    Xmult = card.ability.extra.Xmult
+                    Xmult = lenient_bignum(card.ability.extra.Xmult)
                 }
         end
     end
@@ -219,20 +218,23 @@ SMODS.Joker{ --Megalodon
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play  and not context.blueprint then
             if SMODS.get_enhancements(context.other_card)["m_bonus"] == true then
-                card.ability.extra.chips = (card.ability.extra.chips) + card.ability.extra.scale
-                return {
-                    message = localize('k_upgrade_ex')
-                }
+                SMODS.scale_card(card,{
+                    ref_table = card.ability.extra,
+                    ref_value = "chips",
+                    scalar_value = "scale",
+                    message_colour = G.C.BLUE,
+                })
             end
         end
         if context.cardarea == G.jokers and context.joker_main  then
             return {
-                x_chips = card.ability.extra.chips,
+                x_chips = lenient_bignum(card.ability.extra.chips),
             }
         end
         if context.forcetrigger then
+            card.ability.extra.chips = lenient_bignum(card.ability.extra.chips + card.ability.extra.scale)
             return {
-                x_chips = card.ability.extra.chips,
+                x_chips = lenient_bignum(card.ability.extra.chips),
             }
         end
     end

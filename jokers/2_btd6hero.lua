@@ -2,7 +2,7 @@ SMODS.Joker{ --Brickell
     key = "brickell",
     config = {
         extra = {
-            Mult = 1,
+            xmult = 1,
             increasement = 2
         }
     },
@@ -36,37 +36,30 @@ SMODS.Joker{ --Brickell
     atlas = 'CustomJokers',
 
     loc_vars = function(self, info_queue, card)
-        return {vars = {card.ability.extra.Mult, card.ability.extra.increasement}}
+        return {vars = {card.ability.extra.xmult, card.ability.extra.increasement}}
     end,
 
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main then
-                return {
-                    Xmult = card.ability.extra.Mult
-                }
+            return {
+                Xmult = lenient_bignum(card.ability.extra.xmult)
+            }
         end
         if context.reroll_shop  and not context.blueprint then
-                return {
-                    func = function()
-                    card.ability.extra.Mult = (card.ability.extra.Mult) + card.ability.extra.increasement
-                    return true
-                end,
-                    message = localize('k_upgrade_ex')
-                }
+            SMODS.scale_card(card, {
+                ref_table = card.ability.extra,
+                ref_value = "xmult",
+                scalar_value = "increasement",
+                message_colour = G.C.RED
+            })
         end
         if context.end_of_round and context.game_over == false and context.main_eval  and not context.blueprint then
-                return {
-                    func = function()
-                    card.ability.extra.Mult = 1
-                    return true
-                end
-                }
+           card.ability.extra.xmult = 1
         end
         if context.forcetrigger then
-            local mult_value = card.ability.extra.Mult
-            card.ability.extra.Mult = (card.ability.extra.Mult) + card.ability.extra.increasement
+            card.ability.extra.xmult = lenient_bignum(card.ability.extra.xmult + card.ability.extra.increasement)
             return {
-                Xmult = mult_value
+                Xmult = lenient_bignum(card.ability.extra.xmult)
             }
         end
     end
@@ -327,7 +320,7 @@ SMODS.Joker{ --Rosalia (v43)
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
                 return {
-                    chips = card.ability.extra.chips
+                    chips = lenient_bignum(card.ability.extra.chips)
                 }
         end
     end
@@ -404,7 +397,7 @@ SMODS.Joker{ --Silas (v50)
         if context.other_joker  then
             if (context.other_joker.config.center.key == "j_sholium_iciclez" or context.other_joker.config.center.key == "j_sholium_iciclezalt") then
                 return {
-                    mult = card.ability.extra.mult
+                    mult = lenient_bignum(card.ability.extra.mult)
                 }
             end
         end

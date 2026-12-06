@@ -2,8 +2,8 @@ SMODS.Joker{ --Bacteria
     key = "bacteria",
     config = {
         extra = {
-            c = 10,
-            m = 2,
+            chips = 10,
+            mult = 2,
             respect = 0
         }
     },
@@ -40,46 +40,63 @@ SMODS.Joker{ --Bacteria
     atlas = 'CustomJokers',
 
     loc_vars = function(self, info_queue, card)
-        return {vars = {card.ability.extra.c, card.ability.extra.m}}
+        return {vars = {card.ability.extra.chips, card.ability.extra.mult}}
     end,
 
     calculate = function(self, card, context)
-        if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
-                return {
-                    chips = card.ability.extra.c,
-                    extra = {
-                        mult = card.ability.extra.m
-                        }
-                }
+        if context.cardarea == G.jokers and context.joker_main then
+            return {
+                chips = lenient_bignum(card.ability.extra.chips),
+                mult = lenient_bignum(card.ability.extra.mult)
+            }
         end
         if context.setting_blind and not context.blueprint then
-                return {
+            local target_joker = nil
+            for k, v in ipairs(G.jokers.cards) do
+                if v == card then
+                    target_joker = v
+                    break
+                end
+            end
+            if target_joker and #G.jokers.cards + G.GAME.joker_buffer < G.jokers.config.card_limit then
+                    G.GAME.joker_buffer = G.GAME.joker_buffer + 1
+                G.E_MANAGER:add_event(Event({
                     func = function()
-                local target_joker = nil
-                for i, joker in ipairs(G.jokers.cards) do
-                    if joker.config.center.key == "j_sholium_bacteria" then
-                        target_joker = joker
-                        break
+                        local copied_joker = copy_card(target_joker, nil, nil, nil, target_joker.edition and target_joker.edition.negative)
+                        copied_joker:add_to_deck()
+                        G.jokers:emplace(copied_joker)
+                    G.GAME.joker_buffer = 0
+                        return true
                     end
+                }))
+                card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_duplicated_ex'), colour = G.C.GREEN})
+            end
+        end
+        if context.forcetrigger then
+            local target_joker = nil
+            for k, v in ipairs(G.jokers.cards) do
+                if v == card then
+                    target_joker = v
+                    break
                 end
-                
-                if target_joker and #G.jokers.cards + G.GAME.joker_buffer < G.jokers.config.card_limit then
-                        G.GAME.joker_buffer = G.GAME.joker_buffer + 1
-                    G.E_MANAGER:add_event(Event({
-                        func = function()
-                            local copied_joker = copy_card(target_joker, nil, nil, nil, target_joker.edition and target_joker.edition.negative)
-                            
-                            copied_joker:add_to_deck()
-                            G.jokers:emplace(copied_joker)
-                        G.GAME.joker_buffer = 0
-                            return true
-                        end
-                    }))
-                    card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_duplicated_ex'), colour = G.C.GREEN})
-                end
-                    return true
-                end
-                }
+            end
+            if target_joker and #G.jokers.cards + G.GAME.joker_buffer < G.jokers.config.card_limit then
+                    G.GAME.joker_buffer = G.GAME.joker_buffer + 1
+                G.E_MANAGER:add_event(Event({
+                    func = function()
+                        local copied_joker = copy_card(target_joker, nil, nil, nil, target_joker.edition and target_joker.edition.negative)
+                        copied_joker:add_to_deck()
+                        G.jokers:emplace(copied_joker)
+                    G.GAME.joker_buffer = 0
+                        return true
+                    end
+                }))
+                card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_duplicated_ex'), colour = G.C.GREEN})
+            end
+            return {
+                chips = lenient_bignum(card.ability.extra.chips),
+                mult = lenient_bignum(card.ability.extra.mult)
+            }
         end
     end
 }
@@ -100,7 +117,7 @@ SMODS.Joker{ --Bioweapon
             [1] = 'This Joker gains',
             [2] = '{C:red}-#1#{} Mult and {X:red,C:white}X#2#{} Mult',
             [3] = 'at the end of round',
-            [4] = '{C:inactive}(Currently{} {C:red}#3#{}{C:inactive},{} {X:red,C:white}X#4#{} {C:inactive}Mult){}'
+            [4] = '{C:inactive}(Currently{} {C:red}-#3#{}{C:inactive},{} {X:red,C:white}X#4#{} {C:inactive}Mult){}'
         },
         ['unlock'] = {
             [1] = 'Unlocked by default.'
@@ -132,16 +149,14 @@ SMODS.Joker{ --Bioweapon
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main  then
             return {
-                mult = card.ability.extra.minus,
-                extra = {
-                    Xmult = card.ability.extra.times
-                }
+                mult = lenient_bignum(-card.ability.extra.minus),
+                Xmult = lenient_bignum(card.ability.extra.times)
             }
         end
         if context.end_of_round and context.game_over == false and context.main_eval  and not context.blueprint then
             return {
                 func = function()
-                    card.ability.extra.minus = lenient_bignum(card.ability.extra.minus - card.ability.extra.minusmod)
+                    card.ability.extra.minus = lenient_bignum(card.ability.extra.minus + card.ability.extra.minusmod)
                     return true
                 end,
                 message = localize('k_upgrade_ex'),
@@ -155,15 +170,11 @@ SMODS.Joker{ --Bioweapon
             }
         end
 		if context.forcetrigger then
-			SMODS.scale_card(card, {
-				ref_table = card.ability.extra,
-				ref_value = "times",
-				scalar_value = "timesmod",
-				message_key = "a_xmult",
-				message_colour = G.C.RED,
-			})
+            card.ability.extra.minus = lenient_bignum(card.ability.extra.minus + card.ability.extra.minusmod)
+			card.ability.extra.times = lenient_bignum(card.ability.extra.times + card.ability.extra.timesmod)
 			return {
-				Xmult = card.ability.extra.times,
+                mult = lenient_bignum(-card.ability.extra.minus),
+				Xmult = lenient_bignum(card.ability.extra.times),
 			}
 		end
     end
@@ -213,7 +224,7 @@ SMODS.Joker{ --Fungus
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main  and not context.blueprint then
                 return {
-                    Xmult = card.ability.extra.mult
+                    Xmult = lenient_bignum(card.ability.extra.mult)
                 }
         end
         if context.setting_blind  then
@@ -354,7 +365,7 @@ SMODS.Joker{ --Parasite
         w = 71 * 1, 
         h = 95 * 1
     },
-    cost = 6,
+    cost = 5,
     rarity = 1,
     blueprint_compat = true,
     demicoloncompat = true,
@@ -371,25 +382,23 @@ SMODS.Joker{ --Parasite
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main  then
                 return {
-                    mult = card.ability.extra.mult
+                    mult = lenient_bignum(card.ability.extra.mult)
                 }
         end
         if context.before and context.cardarea == G.jokers and not context.blueprint then
             if G.GAME.current_round.hands_left == 0 then
-                return {
-                    func = function()
-                    card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.mod
-                    return true
-                end,
-                    message = localize('k_upgrade_ex')
-                }
+                SMODS.scale_card(card, {
+                    ref_table = card.ability.extra,
+                    ref_value = "mult",
+                    scalar_value = "mod",
+                    message_colour = G.C.RED,
+                })
             end
         end
         if context.forcetrigger then
-            local mult_value = card.ability.extra.mult
-            card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.mod
+            card.ability.extra.mult = lenient_bignum(card.ability.extra.mult + card.ability.extra.mod)
             return {
-                mult = mult_value
+                mult = lenient_bignum(card.ability.extra.mult)
             }
         end
     end
@@ -450,7 +459,7 @@ SMODS.Joker{ --Prion
 		}))
                     return true
                 end}, card)
-                        card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = "Ante -" .. card.ability.extra.ante_value, colour = G.C.FILTER})
+                        card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = "Ante -" .. math.floor(card.ability.extra.ante_value), colour = G.C.FILTER})
           end
             end
         end
@@ -466,7 +475,7 @@ SMODS.Joker{ --Prion
 		}))
                     return true
                 end}, card)
-                        card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = "Ante -" .. card.ability.extra.ante_value, colour = G.C.FILTER})
+                        card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = "Ante -" .. math.floor(card.ability.extra.ante_value), colour = G.C.FILTER})
         end
     end
 }
@@ -638,7 +647,7 @@ SMODS.Joker{ --Neurax worm
         if context.individual and context.cardarea == G.hand and not context.end_of_round then
             if true then
 				return {
-                    e_mult = card.ability.extra.mult
+                    e_mult = lenient_bignum(card.ability.extra.mult)
 				}
             end
         end
@@ -657,7 +666,7 @@ SMODS.Joker{ --Neurax worm
         end
         if context.forcetrigger then
             return {
-                e_mult = card.ability.extra.mult
+                e_mult = lenient_bignum(card.ability.extra.mult)
             }
         end
     end

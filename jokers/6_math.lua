@@ -180,7 +180,7 @@ SMODS.Joker{ --Rotation Matrix
                 return {
                     func = function ()
                         card.ability.extra.immutable.current = 3
-                        card.ability.extra.mult = (card.ability.extra.mult) + 2.09439510239
+                        card.ability.extra.mult = lenient_bignum(card.ability.extra.mult) + 2.09439510239
                     end,
                     message = localize('k_upgrade_ex'),
                 }
@@ -188,7 +188,7 @@ SMODS.Joker{ --Rotation Matrix
                 return {
                     func = function ()
                         card.ability.extra.immutable.current = 5
-                        card.ability.extra.mult = (card.ability.extra.mult) + 2.09439510239
+                        card.ability.extra.mult = lenient_bignum(card.ability.extra.mult) + 2.09439510239
                     end,
                     message = localize('k_upgrade_ex'),
                 }
@@ -196,7 +196,7 @@ SMODS.Joker{ --Rotation Matrix
                 return {
                     func = function ()
                         card.ability.extra.immutable.current = 1
-                        card.ability.extra.mult = (card.ability.extra.mult) + 2.09439510239
+                        card.ability.extra.mult = lenient_bignum(card.ability.extra.mult) + 2.09439510239
                     end,
                     message = localize('k_upgrade_ex'),
                 }
@@ -204,15 +204,15 @@ SMODS.Joker{ --Rotation Matrix
         end
         if context.cardarea == G.jokers and context.joker_main then
             return {
-                mult = card.ability.extra.mult
+                mult = lenient_bignum(card.ability.extra.mult)
             }
         end
         if context.forcetrigger then
             return {
                 func = function ()
-                    card.ability.extra.mult = (card.ability.extra.mult) + 2.09439510239
+                    card.ability.extra.mult = lenient_bignum(card.ability.extra.mult) + 2.09439510239
                 end,
-                mult = card.ability.extra.mult
+                mult = lenient_bignum(card.ability.extra.mult)
             }
         end
     end
@@ -263,9 +263,9 @@ SMODS.Joker{ --Derivative
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
             return {
-                e_mult = card.ability.extra.emult,
+                e_mult = lenient_bignum(card.ability.extra.emult),
                 extra = {
-                    Xmult = card.ability.extra.xmult
+                    Xmult = lenient_bignum(card.ability.extra.xmult)
                 }
             }
         end
@@ -328,7 +328,7 @@ SMODS.Joker{ --Time Complexity
     calculate = function(self, card, context)
         if context.forcetrigger then
             return {
-                ease_dollars(card.ability.extra.eor)
+                ease_dollars(lenient_bignum(card.ability.extra.eor))
             }
         end
         if context.cardarea == G.jokers and context.joker_main then
@@ -355,7 +355,7 @@ SMODS.Joker{ --Time Complexity
     end,
     calc_dollar_bonus = function(self, card)
         if to_big(card.ability.extra.eor) > to_big(0) then
-            return card.ability.extra.eor
+            return lenient_bignum(card.ability.extra.eor)
         end
     end
 }
