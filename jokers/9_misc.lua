@@ -276,7 +276,7 @@ SMODS.Joker{ --Issimo
 		}))
                     return true
                 end,
-                            message = "Ante +" .. card.ability.extra.ante,
+                            message = "Ante +" .. math.floor(card.ability.extra.ante),
                         colour = G.C.FILTER
                         }
                 }
@@ -643,10 +643,10 @@ SMODS.Joker{ --Cat Owl
         if context.pseudorandom_result and context.result or context.forcetrigger then
             return {
                 func = function ()
-                    ease_dollars(card.ability.extra.money)
+                    ease_dollars(lenient_bignum(card.ability.extra.money))
                     return true
                 end,
-                message = "$"..tostring(card.ability.extra.money), colour = G.C.MONEY
+                message = "$"..tostring(lenient_bignum(card.ability.extra.money)), colour = G.C.MONEY
             }
         end
     end
@@ -702,6 +702,7 @@ SMODS.Joker{ --Flash
     config = {
         extra = {
             xmult = 1,
+            xmult_mod = 0.5,
             ignore = 0
         }
     },
@@ -711,7 +712,7 @@ SMODS.Joker{ --Flash
             [1] = 'Create a {C:attention}Flash Card{}',
             [2] = 'when {C:green}shop{} is {C:attention}rerolled{}',
             [3] = 'Each {C:attention}Flash Card{} gives {X:red,C:white}X#1#{} Mult',
-            [4] = 'increase {X:red,C:white}XMult{} value by {X:red,C:white}0.5{}',
+            [4] = 'increase {X:red,C:white}XMult{} value by {X:red,C:white}#2#{}',
             [5] = 'when shop is rerolled'
         },
         ['unlock'] = {
@@ -749,41 +750,34 @@ SMODS.Joker{ --Flash
       end,
 
     loc_vars = function(self, info_queue, card)
-        return {vars = {card.ability.extra.xmult}}
+        return {vars = {card.ability.extra.xmult, card.ability.extra.xmult_mod}}
     end,
 
     calculate = function(self, card, context)
-        if context.reroll_shop or context.forcetrigger then
-                return {
+        if context.reroll_shop then
+            SMODS.scale_card(card, {
+                ref_table = card.ability.extra,
+                ref_value = "xmult",
+                scalar_value = "xmult_mod",
+                message_colour = G.C.RED,
+            })
+            local created_joker = false
+            if #G.jokers.cards + G.GAME.joker_buffer < G.jokers.config.card_limit then
+                created_joker = true
+                G.GAME.joker_buffer = G.GAME.joker_buffer + 1
+                G.E_MANAGER:add_event(Event({
                     func = function()
-                    card.ability.extra.xmult = (card.ability.extra.xmult) + 0.5
-                    return true
-                end,
-                    extra = {
-                    func = function()
-                        
-                        local created_joker = false
-                        if #G.jokers.cards + G.GAME.joker_buffer < G.jokers.config.card_limit then
-                            created_joker = true
-                            G.GAME.joker_buffer = G.GAME.joker_buffer + 1
-                            G.E_MANAGER:add_event(Event({
-                                func = function()
-                                    local joker_card = SMODS.add_card({ set = 'Joker', key = 'j_flash' })
-                                    if joker_card then
-                                    end
-                                    G.GAME.joker_buffer = 0
-                                    return true
-                                end
-                            }))
+                        local joker_card = SMODS.add_card({ set = 'Joker', key = 'j_flash' })
+                        if joker_card then
                         end
-                        if created_joker then
-                            card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_plus_joker'), colour = G.C.BLUE})
-                        end
+                        G.GAME.joker_buffer = 0
                         return true
-                    end,
-                    colour = G.C.BLUE
-                }
-            }
+                    end
+                }))
+            end
+            if created_joker then
+                card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_plus_joker'), colour = G.C.BLUE})
+            end
         end
         if context.other_joker  then
             if (function()
@@ -793,6 +787,34 @@ SMODS.Joker{ --Flash
                     Xmult = card.ability.extra.xmult
                 }
             end
+        end
+        if context.forcetrigger then
+            SMODS.scale_card(card, {
+                ref_table = card.ability.extra,
+                ref_value = "xmult",
+                scalar_value = "xmult_mod",
+                message_colour = G.C.RED,
+            })
+            local created_joker = false
+            if #G.jokers.cards + G.GAME.joker_buffer < G.jokers.config.card_limit then
+                created_joker = true
+                G.GAME.joker_buffer = G.GAME.joker_buffer + 1
+                G.E_MANAGER:add_event(Event({
+                    func = function()
+                        local joker_card = SMODS.add_card({ set = 'Joker', key = 'j_flash' })
+                        if joker_card then
+                        end
+                        G.GAME.joker_buffer = 0
+                        return true
+                    end
+                }))
+            end
+            if created_joker then
+                card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_plus_joker'), colour = G.C.BLUE})
+            end
+            return {
+                Xmult = card.ability.extra.xmult
+            }
         end
     end
 }
@@ -953,20 +975,18 @@ end)() or (function()
     
     return suitCount >= 1
 end)())) then
-                return {
-                    message = localize('k_upgrade_ex'),
-                    func = function()
-                    card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.scale
-                    return true
-                end
-                }
+            SMODS.scale_card(card, {
+                ref_table = card.ability.extra,
+                ref_value = "mult",
+                scalar_value = "scale",
+                message_colour = G.C.LEGENDARY,
+            })
             end
         end
         if context.forcetrigger then
-            local mult_value = card.ability.extra.mult
             card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.scale
             return {
-                emult = mult_value
+                emult = card.ability.extra.mult
             }
         end
     end

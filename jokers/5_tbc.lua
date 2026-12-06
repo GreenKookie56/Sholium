@@ -318,7 +318,7 @@ SMODS.Joker{ --Catasaurus
         end
         if context.forcetrigger then
             return {
-                Xmult = card.ability.extra.Xmult
+                Xmult = lenient_bignum(card.ability.extra.Xmult)
             }
         end
     end,
@@ -368,13 +368,13 @@ SMODS.Joker{ --Courier Cat
         if context.individual and context.cardarea == G.play then
             if context.other_card == context.scoring_hand[#context.scoring_hand] and (context.other_card:is_suit("Hearts") or context.other_card:is_suit("Diamonds")) then
                 return {
-                    Xmult = card.ability.extra.Xmult
+                    Xmult = lenient_bignum(card.ability.extra.Xmult)
                 }
             end
         end
         if context.forcetrigger then
             return {
-                Xmult = card.ability.extra.Xmult
+                Xmult = lenient_bignum(card.ability.extra.Xmult)
             }
         end
     end,
@@ -431,13 +431,13 @@ SMODS.Joker{ --Cyborg
                 return false
             end)() then
                 return {
-                    Xmult = card.ability.extra.Xmult
+                    Xmult = lenient_bignum(card.ability.extra.Xmult)
                 }
             end
         end
         if context.forcetrigger then
             return {
-                Xmult = card.ability.extra.Xmult
+                Xmult = lenient_bignum(card.ability.extra.Xmult)
             }
         end
     end,
@@ -482,13 +482,13 @@ SMODS.Joker {
         if context.cardarea == G.jokers and context.joker_main  then
             if G.GAME.current_round.hands_played == 0 then
                 return {
-                    Xmult = card.ability.extra.Xmult
+                    Xmult = lenient_bignum(card.ability.extra.Xmult)
                 }
             end
         end
         if context.forcetrigger then
             return {
-                Xmult = card.ability.extra.Xmult
+                Xmult = lenient_bignum(card.ability.extra.Xmult)
             }
         end
     end,
@@ -612,12 +612,12 @@ SMODS.Joker{ --Gravolodon
         end
         if context.individual and context.cardarea == G.play then
             return {
-                Xmult = card.ability.extra.Xmult
+                Xmult = lenient_bignum(card.ability.extra.Xmult)
             }
         end
         if context.forcetrigger then
             return {
-                Xmult = card.ability.extra.Xmult
+                Xmult = lenient_bignum(card.ability.extra.Xmult)
             }
         end
     end,

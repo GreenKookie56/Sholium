@@ -219,7 +219,7 @@ SMODS.Joker{ --coconut
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
             return {
-                chips = card.ability.extra.chips
+                chips = lenient_bignum(card.ability.extra.chips)
             }
         end
     end,
@@ -426,13 +426,13 @@ SMODS.Joker{ --Sports drink
     calculate = function(self, card, context)
         if context.forcetrigger then
             return {
-                x_chips = card.ability.extra.xchips
+                x_chips = lenient_bignum(card.ability.extra.xchips)
             }
         end
         if context.cardarea == G.jokers and context.joker_main  then
             if to_big(G.GAME.current_round.hands_left) < to_big(2) then
                 return {
-                    x_chips = card.ability.extra.xchips
+                    x_chips = lenient_bignum(card.ability.extra.xchips)
                 }
             end
         end
@@ -525,7 +525,7 @@ SMODS.Joker{ --Rescue Claw
                 return {
                     func = function()
 						card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = 'Glided!', colour = G.C.GREEN})
-						G.GAME.blind.chips = G.GAME.blind.chips * (0.8 ^ card.ability.extra.skipped)
+						G.GAME.blind.chips = G.GAME.blind.chips * (lenient_bignum(0.8) ^ lenient_bignum(card.ability.extra.skipped))
 						G.GAME.blind.chip_text = number_format(G.GAME.blind.chips)
 						G.HUD_blind:recalculate()
                     end
