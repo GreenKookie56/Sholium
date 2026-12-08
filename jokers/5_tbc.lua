@@ -255,7 +255,7 @@ SMODS.Joker{ --Catasaurus
         ['name'] = 'Catasaurus',
         ['text'] = {
             [1] = '{C:green}#1# in #2#{} chance to {X:red,C:white}X#3#{} Mult',
-            [2] = 'rolls {C:attention}5{} times per hand'
+            [2] = 'rolls {C:attention}7{} times per hand'
         },
         ['unlock'] = {
             [1] = 'Unlocked by default.'
@@ -287,7 +287,7 @@ SMODS.Joker{ --Catasaurus
 
     calculate = function(self, card, context)
         if context.joker_main then
-            for i = 1, 5 do -- bloonlatro goated mod go play it, i can't figure out how to code any of this lmao
+            for i = 1, 7 do -- bloonlatro goated mod go play it, i can't figure out how to code any of this lmao
                 if SMODS.pseudorandom_probability(card, 'group_0_7cec881a', 1, card.ability.extra.odds, 'j_sholium_catasaurus', false) then
                     mult = mod_mult(mult * card.ability.extra.Xmult)
                     update_hand_text( { delay = 0 }, { mult = mult } )

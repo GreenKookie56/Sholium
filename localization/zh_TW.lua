@@ -201,7 +201,7 @@ return {
 				name = "侏儸恐龍貓",
 				text = {
 					"{C:green}#1#/#2#{}機率{X:red,C:white}X#3#{}倍率",
-					"機率結算{C:attention}5{}次",
+					"機率結算{C:attention}7{}次",
 				},
 			},
 			j_sholium_catowl = {
