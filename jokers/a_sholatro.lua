@@ -530,25 +530,16 @@ SMODS.Joker{ --Sheppi
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play  then
             if context.other_card:is_suit("Hearts") then
-                local chips_value = card.ability.extra.chips
                 card.ability.extra.chips = (card.ability.extra.chips) + card.ability.extra.chipscale
                 return {
-                    x_chips = chips_value,
-                    extra = {
-                        message = localize('k_upgrade_ex'),
-                        colour = G.C.GREEN
-                        }
+                    x_chips = card.ability.extra.chips
                 }
             end
         end
 		if context.forcetrigger then
 			card.ability.extra.chips = (card.ability.extra.chips) + card.ability.extra.chipscale
 			return {
-                x_chips = card.ability.extra.chips,
-                extra = {
-                    message = localize('k_upgrade_ex'),
-                    colour = G.C.GREEN
-                }
+                x_chips = card.ability.extra.chips
 			}
 		end
     end
@@ -618,13 +609,14 @@ SMODS.Joker{ --tb1 faster firing
     key = "tb1fasterfiring",
     config = {
         extra = {
-            scoring = 1
+            xchips = 1,
+            xchips_mod = 0.4
         }
     },
     loc_txt = {
         ['name'] = 'tb1 faster firing',
         ['text'] = {
-            [1] = 'This Joker gains {X:blue,C:white}X0.4{} Chips',
+            [1] = 'This Joker gains {X:blue,C:white}X#2#{} Chips',
             [2] = 'if played hand contains',
             [3] = '{C:attention}5{} scoring cards',
             [4] = 'resets at the end of ante',
@@ -642,7 +634,7 @@ SMODS.Joker{ --tb1 faster firing
         w = 71 * 1, 
         h = 95 * 1
     },
-    cost = 7,
+    cost = 6,
     rarity = 2,
     blueprint_compat = true,
     demicoloncompat = true,
@@ -653,36 +645,35 @@ SMODS.Joker{ --tb1 faster firing
     atlas = 'CustomJokers',
 
     loc_vars = function(self, info_queue, card)
-        return {vars = {card.ability.extra.scoring}}
+        return {vars = {card.ability.extra.xchips, card.ability.extra.xchips_mod}}
     end,
 
     calculate = function(self, card, context)
         if context.before and context.cardarea == G.jokers  and not context.blueprint then
             if #context.scoring_hand >= 5 then
-                return {
-                    func = function()
-                    card.ability.extra.scoring = (card.ability.extra.scoring) + 0.4
-                    return true
-                end,
-                    message = localize('k_upgrade_ex'),
-                }
+                SMODS.scale_card(card, {
+                    ref_table = card.ability.extra,
+                    ref_value = "xchips",
+                    scalar_value = "xchips_mod",
+                    message_colour = G.C.BLUE
+                })
             end
         end
         if context.cardarea == G.jokers and context.joker_main then
                 return {
-                    x_chips = card.ability.extra.scoring
+                    x_chips = card.ability.extra.xchips
                 }
         end
 		if context.forcetrigger then
-				card.ability.extra.scoring = (card.ability.extra.scoring) + 0.4
+				card.ability.extra.xchips = (card.ability.extra.xchips) + card.ability.extra.xchips_mod
                 return {
-                    x_chips = card.ability.extra.scoring
+                    x_chips = card.ability.extra.xchips
                 }
 		end
         if context.end_of_round and context.main_eval and G.GAME.blind.boss and not context.blueprint then
             return {
                 func = function()
-                    card.ability.extra.scoring = 1
+                    card.ability.extra.xchips = 1
                     return true
                 end,
                 message = localize("k_reset")
@@ -694,14 +685,15 @@ SMODS.Joker{ --tb1 burny stuff
     key = "tb1burnystuff",
     config = {
         extra = {
-            scoring = 1,
+            xmult = 1,
+            xmult_mod = 1.5,
             cd = 3
         }
     },
     loc_txt = {
         ['name'] = 'tb1 burny stuff',
         ['text'] = {
-            [1] = 'This Joker gains {X:red,C:white}X1.5{} Mult',
+            [1] = 'This Joker gains {X:red,C:white}X#3#{} Mult',
             [2] = 'after {C:attention}#2#{} played hands',
             [3] = 'that contain {C:attention}5{} scoring cards',
             [4] = 'resets at the end of ante',
@@ -719,7 +711,7 @@ SMODS.Joker{ --tb1 burny stuff
         w = 71 * 1, 
         h = 95 * 1
     },
-    cost = 7,
+    cost = 6,
     rarity = 2,
     blueprint_compat = true,
     demicoloncompat = true,
@@ -730,52 +722,40 @@ SMODS.Joker{ --tb1 burny stuff
     atlas = 'CustomJokers',
 
     loc_vars = function(self, info_queue, card)
-        return {vars = {card.ability.extra.scoring, card.ability.extra.cd}}
+        return {vars = {card.ability.extra.xmult, card.ability.extra.cd, card.ability.extra.xmult_mod}}
     end,
 
     calculate = function(self, card, context)
-        if context.before and context.cardarea == G.jokers  and not context.blueprint then
-            if (#context.scoring_hand >= 5 and (card.ability.extra.cd or 0) > 1) then
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            if #context.scoring_hand >= 5 then
                 return {
                     func = function()
-                    card.ability.extra.cd = math.max(0, (card.ability.extra.cd) - 1)
-                    return true
-                end
-                }
-            elseif (#context.scoring_hand >= 5 and (card.ability.extra.cd or 0) <= 1) then
-                return {
-                    func = function()
-                    card.ability.extra.scoring = (card.ability.extra.scoring) + 1.5
-                    return true
-                end,
-                    message = localize('k_upgrade_ex'),
-                    extra = {
-                        func = function()
-                    card.ability.extra.cd = 3
-                    return true
-                end,
-                        colour = G.C.BLUE
-                        }
+                        card.ability.extra.cd = lenient_bignum(card.ability.extra.cd - 1) or 0
+                            if to_big(card.ability.extra.cd or 0) <= to_big(0) then
+                                card.ability.extra.cd = math.min(card.ability.extra.cd + 3, 3)
+                                card.ability.extra.xmult = lenient_bignum(card.ability.extra.xmult + card.ability.extra.xmult_mod)
+                                card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_upgrade_ex'), colour = G.C.RED})
+                            end
+                        return true
+                    end
                 }
             end
         end
         if context.cardarea == G.jokers and context.joker_main then
                 return {
-                    Xmult = card.ability.extra.scoring
+                    Xmult = card.ability.extra.xmult
                 }
         end
 		if context.forcetrigger then
-				card.ability.extra.scoring = (card.ability.extra.scoring) + 1.5
+				card.ability.extra.xmult = lenient_bignum(card.ability.extra.xmult + card.ability.extra.xmult_mod)
                 return {
-                    Xmult = card.ability.extra.scoring
+                    Xmult = card.ability.extra.xmult
                 }
 		end
         if context.end_of_round and context.main_eval and G.GAME.blind.boss and not context.blueprint then
+            card.ability.extra.xmult = 1
+            card.ability.extra.cd = 3
             return {
-                func = function()
-                    card.ability.extra.scoring = 1
-                    return true
-                end,
                 message = localize("k_reset")
             }
         end
@@ -792,8 +772,8 @@ SMODS.Joker{ --Vrejdilum
             [2] = 'for every message',
             [3] = 'that contains \"{C:attention}vrej{}\" in',
             [4] = '{C:attention}Puddles of Pudding{} server',
-            [5] = '{C:inactive}latest update: Oct 31 2026{}',
-            [6] = '{C:inactive}(Currently{} {C:blue}+821{} {C:inactive}Chips){}'
+            [5] = '{C:inactive}latest update: Dec 9 2026{}',
+            [6] = '{C:inactive}(Currently{} {C:blue}+843{} {C:inactive}Chips){}'
         },
         ['unlock'] = {
             [1] = 'Unlocked by default.'
@@ -828,7 +808,7 @@ SMODS.Joker{ --Vrejdilum
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
                 return {
-                    chips = 821
+                    chips = 843
                 }
         end
     end

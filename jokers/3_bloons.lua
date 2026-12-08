@@ -40,29 +40,32 @@ SMODS.Joker{ --antibloon
     
     calculate = function(self, card, context)
         if context.joker_main then
-            if card.ability.extra.round > 1 then
-                card.ability.extra.round = card.ability.extra.round - 1
-            else
-                card.ability.extra.round = 3
-                for i = 1, #G.jokers.cards do
-                    if G.jokers.cards[i] == card then
-                        local left = G.jokers.cards[i - 1]
-                        local right = G.jokers.cards[i + 1]
-                        if left then
-                            local results1 = Cryptid.forcetrigger(G.jokers.cards[i - 1], context) or Spectrallib.get_forcetrigger_results(G.jokers.cards[i - 1], context) or nil
-                            if results1 and results1.jokers then
-                                SMODS.calculate_effect(results1.jokers, card)
-                            end
-                        end
-                        if right then
-                            local results2 = Cryptid.forcetrigger(G.jokers.cards[i + 1], context) or Spectrallib.get_forcetrigger_results(G.jokers.cards[i + 1], context) or nil
-                            if results2 and results2.jokers then
-                                SMODS.calculate_effect(results2.jokers, card)
+            return {
+                func = function()
+                    card.ability.extra.round = card.ability.extra.round - 1
+                    while to_big(card.ability.extra.round) <= to_big(0) do
+                        card.ability.extra.round = math.min(card.ability.extra.round + 3, 3)
+                        for i = 1, #G.jokers.cards do
+                            if G.jokers.cards[i] == card then
+                                local left = G.jokers.cards[i - 1]
+                                local right = G.jokers.cards[i + 1]
+                                if left then
+                                    local results1 = Cryptid.forcetrigger(G.jokers.cards[i - 1], context) or Spectrallib.get_forcetrigger_results(G.jokers.cards[i - 1], context) or nil
+                                    if results1 and results1.jokers then
+                                        SMODS.calculate_effect(results1.jokers, card)
+                                    end
+                                end
+                                if right then
+                                    local results2 = Cryptid.forcetrigger(G.jokers.cards[i + 1], context) or Spectrallib.get_forcetrigger_results(G.jokers.cards[i + 1], context) or nil
+                                    if results2 and results2.jokers then
+                                        SMODS.calculate_effect(results2.jokers, card)
+                                    end
+                                end
                             end
                         end
                     end
                 end
-            end
+            }
         end
     end
 }

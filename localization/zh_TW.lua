@@ -1093,7 +1093,7 @@ return {
 				name = "520最大的傢伙",
 				text = {
 					"若打出的牌型包含5張計分的牌，",
-					"這張小丑獲得{X:blue,C:white}X0.4{}籌碼",
+					"這張小丑獲得{X:blue,C:white}X#2#{}籌碼",
 					"於本底注結束時重置",
 					"{C:inactive}(目前{}{X:blue,C:white}X#1#{}{C:inactive}籌碼){}",
 				},
@@ -1102,7 +1102,7 @@ return {
 				name = "502最大的傢伙",
 				text = {
 					"打出包含5張計分的牌牌型{C:attention}#2#{}次後，",
-					"這張小丑獲得{X:red,C:white}X1.5{}倍率",
+					"這張小丑獲得{X:red,C:white}X#3#{}倍率",
 					"於本底注結束時重置",
 					"{C:inactive}(目前{}{X:red,C:white}X#1#{}{C:inactive}倍率){}",
 				},
