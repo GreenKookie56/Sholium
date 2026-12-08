@@ -41,29 +41,17 @@ SMODS.Joker{ --Bing Bong
     
     calculate = function(self, card, context)
         if context.ante_change  and not context.blueprint then
-            if to_big(card.ability.extra.remain) > to_big(1) then
-                return {
-                    func = function()
-                        card.ability.extra.remain = math.max(0, (card.ability.extra.remain) - 1)
-                        return true
-                    end
-                }
-            elseif to_big(card.ability.extra.remain) <= to_big(1) then
-                return {
-                    func = function()
-                        card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = "You Peaked!", colour = G.C.DARK_EDITION})
-                        G.jokers.config.card_limit = G.jokers.config.card_limit + 1
-                        return true
-                    end,
-                    extra = {
-                        func = function()
-                            card.ability.extra.remain = 5
-                            return true
-                        end,
-                        colour = G.C.BLUE
-                    }
-                }
-            end
+            return {
+                func = function()
+                    card.ability.extra.remain = (card.ability.extra.remain - 1) or 0
+                        while to_big(card.ability.extra.remain) <= to_big(0) do
+                            card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = "You Peaked!", colour = G.C.DARK_EDITION})
+                            G.jokers.config.card_limit = G.jokers.config.card_limit + 1
+                            card.ability.extra.remain = math.min(card.ability.extra.remain + 5, 5)
+                        end
+                    return true
+                end
+            }
         end
     end
 }
