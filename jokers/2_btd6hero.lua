@@ -45,20 +45,31 @@ SMODS.Joker{ --Brickell
                 Xmult = lenient_bignum(card.ability.extra.xmult)
             }
         end
-        if context.reroll_shop  and not context.blueprint then
-            SMODS.scale_card(card, {
-                ref_table = card.ability.extra,
-                ref_value = "xmult",
-                scalar_value = "increasement",
-                message_colour = G.C.RED
-            })
+        if context.reroll_shop and not context.blueprint then
+            return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "xmult",
+                        scalar_value = "increasement",
+                        message_colour = G.C.RED
+                    })
+                end
+            }
         end
         if context.end_of_round and context.game_over == false and context.main_eval  and not context.blueprint then
            card.ability.extra.xmult = 1
         end
         if context.forcetrigger then
-            card.ability.extra.xmult = lenient_bignum(card.ability.extra.xmult + card.ability.extra.increasement)
             return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "xmult",
+                        scalar_value = "increasement",
+                        no_message = true
+                    })
+                end,
                 Xmult = lenient_bignum(card.ability.extra.xmult)
             }
         end
@@ -228,6 +239,14 @@ SMODS.Joker{ --Pat Fusty
     atlas = 'CustomJokers',
 
     calculate = function(self, card, context)
+        if context.forcetrigger then
+            return {
+                func = function ()
+                    SMODS.change_play_limit(10000)
+                    SMODS.change_discard_limit(10000)
+                end
+            }
+        end
     end,
 
     add_to_deck = function(self, card, from_debuff)

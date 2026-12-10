@@ -49,7 +49,7 @@ return {
 				name = "製甲師",
 				text = {
 					"每從商店購買",
-					"{C:attention}4{}張{C:inactive}(#1#){}卡牌時，",
+					"{C:attention}#4#{}張{C:inactive}(#1#){}卡牌時，",
 					"這張小丑獲得{X:red,C:white}X#2#{}倍率",
 					"{C:inactive}(目前{}{X:red,C:white}X#3#{}{C:inactive}倍率){}",
 				},
@@ -819,7 +819,7 @@ return {
 				name = "阮病毒",
 				text = {
 					"擊敗Boss盲注時",
-					"{C:green}#1#/#2#{}機率{C:attention}-1{}底注",
+					"{C:green}#1#/#2#{}機率{C:attention}-#3#{}底注",
 				},
 			},
 			j_sholium_puddingegg = {

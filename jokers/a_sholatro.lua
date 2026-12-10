@@ -265,7 +265,7 @@ SMODS.Joker{ --Grilled chicken
     key = "grilledchicken",
     config = {
         extra = {
-            chicken = 0,
+            chicken = 0
         }
     },
     loc_txt = {
@@ -530,15 +530,29 @@ SMODS.Joker{ --Sheppi
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play  then
             if context.other_card:is_suit("Hearts") then
-                card.ability.extra.chips = (card.ability.extra.chips) + card.ability.extra.chipscale
                 return {
+                    func = function()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "chips",
+                            scalar_value = "mod",
+                            no_message = true
+                        })
+                    end,
                     x_chips = card.ability.extra.chips
                 }
             end
         end
 		if context.forcetrigger then
-			card.ability.extra.chips = (card.ability.extra.chips) + card.ability.extra.chipscale
 			return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "chips",
+                        scalar_value = "mod",
+                        no_message = true
+                    })
+                end,
                 x_chips = card.ability.extra.chips
 			}
 		end
@@ -651,12 +665,16 @@ SMODS.Joker{ --tb1 faster firing
     calculate = function(self, card, context)
         if context.before and context.cardarea == G.jokers  and not context.blueprint then
             if #context.scoring_hand >= 5 then
-                SMODS.scale_card(card, {
-                    ref_table = card.ability.extra,
-                    ref_value = "xchips",
-                    scalar_value = "xchips_mod",
-                    message_colour = G.C.BLUE
-                })
+                return {
+                    func = function ()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "xchips",
+                            scalar_value = "xchips_mod",
+                            message_colour = G.C.BLUE
+                        })
+                    end
+                }
             end
         end
         if context.cardarea == G.jokers and context.joker_main then
@@ -665,8 +683,15 @@ SMODS.Joker{ --tb1 faster firing
                 }
         end
 		if context.forcetrigger then
-				card.ability.extra.xchips = (card.ability.extra.xchips) + card.ability.extra.xchips_mod
                 return {
+                    func = function ()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "xchips",
+                            scalar_value = "xchips_mod",
+                            no_message = true
+                        })
+                    end,
                     x_chips = card.ability.extra.xchips
                 }
 		end
@@ -731,11 +756,16 @@ SMODS.Joker{ --tb1 burny stuff
                 return {
                     func = function()
                         card.ability.extra.cd = lenient_bignum(card.ability.extra.cd - 1) or 0
-                            if to_big(card.ability.extra.cd or 0) <= to_big(0) then
-                                card.ability.extra.cd = math.min(card.ability.extra.cd + 3, 3)
-                                card.ability.extra.xmult = lenient_bignum(card.ability.extra.xmult + card.ability.extra.xmult_mod)
-                                card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_upgrade_ex'), colour = G.C.RED})
-                            end
+                        if to_big(card.ability.extra.cd or 0) <= to_big(0) then
+                            card.ability.extra.cd = math.min(card.ability.extra.cd + 3, 3)
+                            SMODS.scale_card(card, {
+                                ref_table = card.ability.extra,
+                                ref_value = "xmult",
+                                scalar_value = "xmult_mod",
+                                message_colour = G.C.RED
+                            })
+                            card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_upgrade_ex'), colour = G.C.RED})
+                        end
                         return true
                     end
                 }
@@ -749,6 +779,12 @@ SMODS.Joker{ --tb1 burny stuff
 		if context.forcetrigger then
 				card.ability.extra.xmult = lenient_bignum(card.ability.extra.xmult + card.ability.extra.xmult_mod)
                 return {
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "xmult",
+                        scalar_value = "xmult_mod",
+                        no_message = true
+                    }),
                     Xmult = card.ability.extra.xmult
                 }
 		end

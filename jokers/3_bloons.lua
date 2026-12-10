@@ -167,11 +167,15 @@ SMODS.Joker{ --Bloonchipper
 
     calculate = function(self, card, context)
         if context.end_of_round and context.main_eval and G.GAME.blind.boss  and not context.blueprint then
-            SMODS.scale_card(card, {
-                ref_table = card.ability.extra,
-                ref_value = "discard",
-                scalar_value = "discardmod",
-            })
+            return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "discard",
+                        scalar_value = "discardmod",
+                    })
+                end
+            }
         end
         if context.setting_blind  then
                 return {
@@ -185,7 +189,12 @@ SMODS.Joker{ --Bloonchipper
         if context.forcetrigger then
           return {
             func = function()
-                card.ability.extra.discard = lenient_bignum(card.ability.extra.discard + card.ability.extra.discardmod)
+                SMODS.scale_card(card, {
+                    ref_table = card.ability.extra,
+                    ref_value = "discard",
+                    scalar_value = "discardmod",
+                    no_message = true
+                })
                 card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = "+"..tostring(card.ability.extra.discard).." Discard", colour = G.C.ORANGE})
                 G.GAME.current_round.discards_left = G.GAME.current_round.discards_left + lenient_bignum(card.ability.extra.discard)
                 return true
@@ -544,8 +553,10 @@ SMODS.Joker{ --Flavored Trades
             for k, v in ipairs(G.jokers and G.jokers.cards or {}) do
                 total = total + v.sell_cost
             end
-            card.ability.extra.chips = card.ability.extra.chips + total
             return {
+                func = function()
+                    card.ability.extra.chips = card.ability.extra.chips + total
+                end,
                 message = localize('k_upgrade_ex'),
             }
         end
@@ -616,7 +627,7 @@ SMODS.Joker{ --Galvanic Conduit (v56)
             }
         end
         if context.cardarea == G.jokers and context.before and not context.blueprint then
-			cards = 0
+			local cards = 0
 			for k, v in ipairs(context.scoring_hand) do
 				v.scoring = true
 			end
@@ -699,12 +710,16 @@ SMODS.Joker{ --Glaive Lord
             if (card.ability.extra.first or 0) == 1 then
                 card.ability.extra.first = 0
             elseif (card.ability.extra.first or 0) ~= 1 then
-                SMODS.scale_card(card, {
-                    ref_table = card.ability.extra,
-                    ref_value = "chips",
-                    scalar_value = "chipsmod",
-                    message_colour = G.C.BLUE,
-                })
+                return {
+                    func = function()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "chips",
+                            scalar_value = "chipsmod",
+                            message_colour = G.C.BLUE,
+                        })
+                    end
+                }
             end
         end
         if context.cardarea == G.jokers and context.joker_main  then
@@ -721,9 +736,16 @@ SMODS.Joker{ --Glaive Lord
                 }
         end
         if context.forcetrigger then
-	        card.ability.extra.chips = lenient_bignum(card.ability.extra.chips + card.ability.extra.chipsmod)
 	        return {
-                    chips = lenient_bignum(card.ability.extra.chips)
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "chips",
+                        scalar_value = "chipsmod",
+                        no_message = true
+                    })
+                end,
+                chips = lenient_bignum(card.ability.extra.chips)
             }
         end
     end
@@ -961,7 +983,7 @@ SMODS.Joker{ -- Quincy NFT
     end,
 
     calculate = function(self, card, context)
-        if context.after or context.forcetrigger and not context.blueprint then
+        if context.forcetrigger or (context.after and not context.blueprint) then
             local total = 0
             for k, v in ipairs(G.jokers and G.jokers.cards or {}) do
                 if v == card then
@@ -1038,12 +1060,16 @@ SMODS.Joker{ --Riptide Champion (v52)
     
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play  and not context.blueprint then
-			SMODS.scale_card(card, {
-				ref_table = card.ability.extra,
-				ref_value = "chips",
-				scalar_value = "mod",
-				message_colour = G.C.BLUE
-			})
+            return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "chips",
+                        scalar_value = "mod",
+                        message_colour = G.C.BLUE
+                    })
+                end
+            }
         end
         if context.cardarea == G.jokers and context.joker_main  then
             return {
@@ -1060,8 +1086,15 @@ SMODS.Joker{ --Riptide Champion (v52)
             }
         end
         if context.forcetrigger then
-            card.ability.extra.chips = lenient_bignum(card.ability.extra.chips + card.ability.extra.mod)
 			return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "chips",
+                        scalar_value = "mod",
+                        no_message = true
+                    })
+                end,
 				Xchip_mod = lenient_bignum(card.ability.extra.chips),
 			}
         end
@@ -1317,12 +1350,16 @@ SMODS.Joker{ --Water Tower
                 end
                 return false
             end)() then
-            SMODS.scale_card(card, {
-                ref_table = card.ability.extra,
-                ref_value = "mult",
-                scalar_value = "multmod",
-                message_colour = G.C.RED
-            })
+                return {
+                    func = function()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "mult",
+                            scalar_value = "multmod",
+                            message_colour = G.C.RED
+                        })
+                    end
+                }
             end
         end
         if context.cardarea == G.jokers and context.joker_main  then
@@ -1331,8 +1368,15 @@ SMODS.Joker{ --Water Tower
             }
         end
         if context.forcetrigger then
-            card.ability.extra.mult = lenient_bignum(card.ability.extra.mult + card.ability.extra.multmod)
             return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "multmod",
+                        no_message = true
+                    })
+                end,
                 mult = lenient_bignum(card.ability.extra.mult)
             }
         end

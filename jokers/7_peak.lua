@@ -94,6 +94,15 @@ SMODS.Joker{ --Fanny pack
         
         return {vars = {card.ability.extra.immutable.slots}}
     end,
+
+    calculate = function(self, card, context)
+        if context.forcetrigger then
+            G.E_MANAGER:add_event(Event({func = function()
+                G.consumeables.config.card_limit = G.consumeables.config.card_limit + card.ability.extra.immutable.slots
+                return true
+            end }))
+        end
+    end,
     
     add_to_deck = function(self, card, from_debuff)
         G.E_MANAGER:add_event(Event({func = function()
@@ -147,6 +156,15 @@ SMODS.Joker{ --Backpack
     loc_vars = function(self, info_queue, card)
         
         return {vars = {card.ability.extra.immutable.slots}}
+    end,
+
+    calculate = function(self, card, context)
+        if context.forcetrigger then
+            G.E_MANAGER:add_event(Event({func = function()
+                G.consumeables.config.card_limit = G.consumeables.config.card_limit + card.ability.extra.immutable.slots
+                return true
+            end }))
+        end
     end,
     
     add_to_deck = function(self, card, from_debuff)
@@ -426,7 +444,7 @@ SMODS.Joker{ --Sports drink
         end
         if context.after and context.cardarea == G.jokers  and not context.blueprint then
             if to_big(G.GAME.current_round.hands_left) < to_big(2) then
-                if to_big(card.ability.extra.xchips) > to_big(card.ability.extra.xchipsmod) then
+                if to_big(card.ability.extra.xchips) > to_big(card.ability.extra.xchipsmod) + to_big(1) then
                     return {
                         func = function()
                             card.ability.extra.xchips = math.max(0, (card.ability.extra.xchips) - card.ability.extra.xchipsmod)
@@ -450,7 +468,7 @@ SMODS.Joker{ --Sports drink
                                     return true
                                 end
                             }))
-                            card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = "Eaten!", colour = G.C.RED})
+                            card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_eaten_ex'), colour = G.C.RED})
                         end
                         return true
                     end

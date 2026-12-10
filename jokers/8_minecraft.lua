@@ -152,10 +152,8 @@ SMODS.Joker{ --bow
     
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main  then
-            if to_big(card.ability.extra.played) < to_big(card.ability.extra.req - 1) then
-                card.ability.extra.played = (card.ability.extra.played) + 1
-            elseif to_big(card.ability.extra.played) >= to_big(card.ability.extra.req - 1) then
-				card.ability.extra.played = (card.ability.extra.played) + 1
+            card.ability.extra.played = (card.ability.extra.played) + 1
+            if to_big(card.ability.extra.played) >= to_big(card.ability.extra.req) then
                 return {
                    Xmult = lenient_bignum(card.ability.extra.xmult)
                 }
@@ -306,12 +304,16 @@ SMODS.Joker{ --Cobblestone Generator
                 end
                 return count >= 1
             end)()) then
-            SMODS.scale_card(card, {
-				ref_table = card.ability.extra,
-				ref_value = "chips",
-				scalar_value = "chipsmod",
-				message_colour = G.C.BLUE
-			})
+                return {
+                    func = function()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "chips",
+                            scalar_value = "chipsmod",
+                            message_colour = G.C.BLUE
+                        })
+                    end
+                }
             end
         end
         if context.cardarea == G.jokers and context.joker_main  then
@@ -320,8 +322,15 @@ SMODS.Joker{ --Cobblestone Generator
             }
         end
         if context.forcetrigger then
-            card.ability.extra.chips = lenient_bignum(card.ability.extra.chips + card.ability.extra.chipsmod)
             return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "chips",
+                        scalar_value = "chipsmod",
+                        message_colour = G.C.BLUE
+                    })
+                end,
                 chips = lenient_bignum(card.ability.extra.chips)
             }
         end
@@ -476,12 +485,16 @@ SMODS.Joker{ --Solo
         if context.before and context.cardarea == G.jokers  and not context.blueprint then
             if context.scoring_name == "High Card" then
                 if SMODS.pseudorandom_probability(card, 'group_0_5482c4ab', 1, card.ability.extra.odds, 'j_sholium_solo', false) then
-                    SMODS.scale_card(card, {
-                        ref_table = card.ability.extra,
-                        ref_value = "mult",
-                        scalar_value = "mult_mod",
-                        message_colour = G.C.RED
-                    })
+                    return {
+                        func = function()
+                            SMODS.scale_card(card, {
+                                ref_table = card.ability.extra,
+                                ref_value = "mult",
+                                scalar_value = "mult_mod",
+                                message_colour = G.C.RED
+                            })
+                        end
+                    }
                 end
             end
         end
@@ -491,8 +504,15 @@ SMODS.Joker{ --Solo
             }
         end
         if context.forcetrigger then
-            card.ability.extra.mult = lenient_bignum(card.ability.extra.mult + card.ability.extra.mult_mod)
             return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "mult_mod",
+                        message_colour = G.C.RED
+                    })
+                end,
                 mult = lenient_bignum(card.ability.extra.mult)
             }
         end
@@ -620,7 +640,7 @@ SMODS.Joker{ --Cobalt Joker
                 break
             end
         end
-			if context.other_card == G.jokers.cards[my_pos + 1] then
+			if context.other_card == G.jokers.cards[my_pos + 1] and my_pos < #G.jokers.cards then
 				return {
 					message = localize("k_again_ex"),
 					repetitions = 1,
@@ -970,8 +990,16 @@ SMODS.Joker{ --Manyullyn Joker
     
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play or context.forcetrigger then
-            card.ability.extra.mult = lenient_bignum(card.ability.extra.mult + card.ability.extra.mod)
+            -- card.ability.extra.mult = lenient_bignum(card.ability.extra.mult + card.ability.extra.mod)
             return {
+                func = function ()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "mod",
+                        no_message = true
+                    })
+                end,
                 Xmult = lenient_bignum(card.ability.extra.mult)
             }
         end
@@ -1024,12 +1052,16 @@ SMODS.Joker{ --toolsmith
     
     calculate = function(self, card, context)
         if context.buying_card  and not context.blueprint and not (context.card == card) then
-            SMODS.scale_card(card, {
-                ref_table = card.ability.extra,
-                ref_value = "mult",
-                scalar_value = "mult_mod",
-                message_colour = G.C.RED
-            })
+            return {
+                func = function ()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "mult_mod",
+                        message_colour = G.C.RED
+                    })
+                end
+            }
         end
         if context.cardarea == G.jokers and context.joker_main  then
             return {
@@ -1037,8 +1069,15 @@ SMODS.Joker{ --toolsmith
             }
         end
         if context.forcetrigger then
-            card.ability.extra.mult = lenient_bignum(card.ability.extra.mult + card.ability.extra.mult_mod)
             return {
+                func = function ()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "mult_mod",
+                        no_message = true
+                    })
+                end,
                 mult = lenient_bignum(card.ability.extra.mult)
             }
         end
@@ -1305,14 +1344,15 @@ SMODS.Joker{ --armorsmith
         extra = {
             bought = 0,
             xmult_mod = 0.25,
-            xmult = 1
+            xmult = 1,
+            req = 4
         }
     },
     loc_txt = {
         ['name'] = 'Armorsmith',
         ['text'] = {
             [1] = 'This Joker gains {X:red,C:white}X#2#{} Mult',
-            [2] = 'for every {C:attention}4{} cards {C:inactive}(#1#){} bought in shop',
+            [2] = 'for every {C:attention}#4#{} cards {C:inactive}(#1#){} bought in shop',
             [3] = '{C:inactive}(Currently {}{X:red,C:white}X#3#{}{C:inactive} Mult){}'
         },
         ['unlock'] = {
@@ -1339,27 +1379,26 @@ SMODS.Joker{ --armorsmith
     
     loc_vars = function(self, info_queue, card)
         
-        return {vars = {card.ability.extra.bought, card.ability.extra.xmult_mod, card.ability.extra.xmult}}
+        return {vars = {card.ability.extra.bought, card.ability.extra.xmult_mod, card.ability.extra.xmult, card.ability.extra.req}}
     end,
     
     calculate = function(self, card, context)
         if context.buying_card  and not context.blueprint and not (context.card == card) then
-            if to_big(card.ability.extra.bought) < to_big(3) then
-                return {
-                    func = function()
-                        card.ability.extra.bought = (card.ability.extra.bought) + 1
-                        return true
+            return {
+                func = function()
+                    card.ability.extra.bought = (card.ability.extra.bought) + 1
+                    if to_big(card.ability.extra.bought) >= to_big(card.ability.extra.req) then
+                        card.ability.extra.bought = 0
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "xmult",
+                            scalar_value = "xmult_mod",
+                            message_colour = G.C.RED
+                        })
                     end
-                }
-            else
-                card.ability.extra.bought = 0
-                SMODS.scale_card(card, {
-                    ref_table = card.ability.extra,
-                    ref_value = "xmult",
-                    scalar_value = "xmult_mod",
-                    message_colour = G.C.RED
-                })
-            end
+                    return true
+                end
+            }
         end
         if context.cardarea == G.jokers and context.joker_main  then
             return {
@@ -1367,8 +1406,15 @@ SMODS.Joker{ --armorsmith
             }
         end
         if context.forcetrigger then
-            card.ability.extra.xmult = lenient_bignum(card.ability.extra.xmult + card.ability.extra.xmult_mod)
             return {
+                func =  function ()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "xmult",
+                        scalar_value = "xmult_mod",
+                        no_message = true
+                    })
+                end,
                 Xmult = lenient_bignum(card.ability.extra.xmult)
             }
         end
@@ -1519,12 +1565,16 @@ SMODS.Joker{ --cleric
                         return true
                     end
                 }))
-                SMODS.scale_card(card, {
-                    ref_table = card.ability.extra,
-                    ref_value = "xmult",
-                    scalar_value = "xmult_mod",
-                    message_colour = G.C.RED
-                })
+                return {
+                    func = function ()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "xmult",
+                            scalar_value = "xmult_mod",
+                            message_colour = G.C.RED
+                        })
+                    end
+                }
             end
         end
         if context.cardarea == G.jokers and context.joker_main then
@@ -1533,8 +1583,15 @@ SMODS.Joker{ --cleric
             }
         end
         if context.forcetrigger then
-            card.ability.extra.xmult = lenient_bignum(card.ability.extra.xmult + card.ability.extra.xmult_mod)
             return {
+                func = function ()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "xmult",
+                        scalar_value = "xmult_mod",
+                        message_colour = G.C.RED
+                    })
+                end,
                 Xmult = lenient_bignum(card.ability.extra.xmult)
             }
         end
@@ -1926,6 +1983,11 @@ SMODS.Joker{ --evoker
                     mult = lenient_bignum(card.ability.extra.mult)
                 }
             end
+        end
+        if context.forcetrigger then
+            return {
+                mult = lenient_bignum(card.ability.extra.mult)
+            }
         end
     end
 }
@@ -2326,27 +2388,29 @@ SMODS.Joker{ --witch
     
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
-            if to_big(card.ability.extra.played) < to_big(card.ability.extra.req - 1) then
-                if not context.blueprint then
-                    card.ability.extra.played = (card.ability.extra.played) + 1
-                end
-            elseif to_big(card.ability.extra.played) >= to_big(card.ability.extra.req - 1) then
-                card.ability.extra.played = (card.ability.extra.played) + 1
-                for i = 1, math.min(1, G.consumeables.config.card_limit - #G.consumeables.cards) do
-                    G.E_MANAGER:add_event(Event({
-                        trigger = 'after',
-                        delay = 0.4,
-                        func = function()
-                            play_sound('timpani')
-                            SMODS.add_card({ set = 'Tarot', })                            
-                            card:juice_up(0.3, 0.5)
-                            return true
+            return {
+                func = function ()
+                    if not context.blueprint then
+                        card.ability.extra.played = (card.ability.extra.played) + 1
+                    end
+                    if to_big(card.ability.extra.played) >= to_big(card.ability.extra.req) then
+                        for i = 1, math.min(1, G.consumeables.config.card_limit - #G.consumeables.cards) do
+                            G.E_MANAGER:add_event(Event({
+                                trigger = 'after',
+                                delay = 0.4,
+                                func = function()
+                                    play_sound('timpani')
+                                    SMODS.add_card({ set = 'Tarot', })                            
+                                    card:juice_up(0.3, 0.5)
+                                    return true
+                                end
+                            }))
                         end
-                    }))
+                        card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_plus_tarot'), colour = G.C.PURPLE})
+                        delay(0.6)
+                    end
                 end
-                card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_plus_tarot'), colour = G.C.PURPLE})
-                delay(0.6)
-            end
+            }
         end
         if context.after and context.cardarea == G.jokers  and not context.blueprint then
             if to_big(card.ability.extra.played) >= to_big(card.ability.extra.req) then
@@ -2874,12 +2938,16 @@ SMODS.Joker{ --Piglin Brute
     calculate = function(self, card, context)
         if context.before and context.cardarea == G.jokers  and not context.blueprint then
             if next(context.poker_hands["Straight Flush"]) then
-                SMODS.scale_card(card, {
-                    ref_table = card.ability.extra,
-                    ref_value = "xmult",
-                    scalar_value = "scale",
-                    message_colour = G.C.RED
-                })
+                return {
+                    func = function ()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "xmult",
+                            scalar_value = "scale",
+                            message_colour = G.C.RED
+                        })
+                    end
+                }
             end
         end
         if context.cardarea == G.jokers and context.joker_main then
@@ -2888,8 +2956,15 @@ SMODS.Joker{ --Piglin Brute
             }
         end
         if context.forcetrigger then
-            card.ability.extra.xmult = lenient_bignum(card.ability.extra.xmult + card.ability.extra.scale)
             return {
+                func = function ()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "xmult",
+                        scalar_value = "scale",
+                        no_message = true
+                    })
+                end,
                 Xmult = lenient_bignum(card.ability.extra.xmult)
             }
         end
@@ -2990,7 +3065,7 @@ SMODS.Joker{ --blaze
                         delay = 0.4,
                         func = function()
                             play_sound('timpani')
-                            SMODS.add_card({ set = 'Spectral', key = 'c_strength'})                            
+                            SMODS.add_card({ set = 'Tarot', key = 'c_strength'})                       
                             card:juice_up(0.3, 0.5)
                             return true
                         end
@@ -3116,12 +3191,16 @@ SMODS.Joker{ --Wither
                 end
                 return count == 3
             end)() then
-                SMODS.scale_card(card, {
-                    ref_table = card.ability.extra,
-                    ref_value = "xmult",
-                    scalar_value = "xmult_mod",
-                    message_colour = G.C.RED
-                })
+                return {
+                    func = function ()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "xmult",
+                            scalar_value = "xmult_mod",
+                            message_colour = G.C.RED
+                        })
+                    end
+                }
             end
         end
         if context.cardarea == G.jokers and context.joker_main  then
@@ -3130,8 +3209,13 @@ SMODS.Joker{ --Wither
             }
         end
         if context.forcetrigger then
-            card.ability.extra.xmult = lenient_bignum(card.ability.extra.xmult + card.ability.extra.xmult_mod)
             return {
+                SMODS.scale_card(card, {
+                    ref_table = card.ability.extra,
+                    ref_value = "xmult",
+                    scalar_value = "xmult_mod",
+                    no_message = true
+                }),
                 Xmult = lenient_bignum(card.ability.extra.xmult)
             }
         end
