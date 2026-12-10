@@ -777,7 +777,6 @@ SMODS.Joker{ --tb1 burny stuff
                 }
         end
 		if context.forcetrigger then
-				card.ability.extra.xmult = lenient_bignum(card.ability.extra.xmult + card.ability.extra.xmult_mod)
                 return {
                     SMODS.scale_card(card, {
                         ref_table = card.ability.extra,
