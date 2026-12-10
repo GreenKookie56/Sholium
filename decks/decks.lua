@@ -66,33 +66,22 @@ SMODS.Back {
     discovered = true,
     no_collection = false,
     atlas = 'CustomJokers',
-    calculate = function(self, card, context) -- stolen from cryptid
-        if context.scaling_card then
+    calculate = function(self, card, context) -- dear cryptid your scalae doesn't work smh
+		if context.scaling_card then
             local other = context.card
-			-- store original scaling rate
-			if not other.ability.cry_scaling_info then
-				other.ability.cry_scaling_info = {
-					[context.scalar_value] = context.scalar,
-				}
-			elseif not other.ability.cry_scaling_info[context.scalar_value] then
-				other.ability.cry_scaling_info[context.scalar_value] = context.scalar
-			end
+            other.ability.cry_scaling_info = other.ability.cry_scaling_info or {}
+            local info = other.ability.cry_scaling_info
 
-			-- joker scaling stuff
-			local original_scalar = other.ability.cry_scaling_info[context.scalar_value]
-			local new_scale = lenient_bignum(
-				to_big(original_scalar)
-					* (
-						(
-							1
-							+ (
-								(to_big(context.value) / to_big(original_scalar))
-								^ (to_big(1) / to_big(2))
-							)
-						) ^ to_big(2) -- quadratic = 1, cubic = 2, quartic = 3 etc.
-					)
-			)
-			context.scalar_table[context.scalar_value] = new_scale
-        end
+            if info[context.scalar_value] == nil then
+                info[context.scalar_value] = context.scalar
+            end
+            info.scaled_steps = info.scaled_steps or {}
+            info.scaled_steps[context.scalar_value] = (info.scaled_steps[context.scalar_value] or 0) + 1
+
+            local original_scalar = info[context.scalar_value]
+            local steps = info.scaled_steps[context.scalar_value]
+
+            context.scalar_table[context.scalar_value] = context.scalar + original_scalar * steps
+		end
     end
 }
