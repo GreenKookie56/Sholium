@@ -251,12 +251,16 @@ SMODS.Joker{ --Tom
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play  and not context.blueprint then
             if context.other_card:get_id() == 4 then
-                SMODS.scale_card(card,{
-                    ref_table = card.ability.extra,
-                    ref_value = "mult",
-                    scalar_value = "mult_mod",
-                    message_colour = G.C.RED
-                })
+                return {
+                    func = function ()
+                        SMODS.scale_card(card,{
+                            ref_table = card.ability.extra,
+                            ref_value = "mult",
+                            scalar_value = "mult_mod",
+                            message_colour = G.C.RED
+                        })
+                    end
+                }
             end
         end
         if context.cardarea == G.jokers and context.joker_main  then
@@ -265,8 +269,15 @@ SMODS.Joker{ --Tom
             }
         end
         if context.forcetrigger then
-            card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.mult_mod
             return {
+                func = function ()
+                    SMODS.scale_card(card,{
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "mult_mod",
+                        no_message = true
+                    })
+                end,
                 mult = lenient_bignum(card.ability.extra.mult)
             }
         end
@@ -375,19 +386,30 @@ SMODS.Joker{ --King George
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play  and not context.blueprint then
             if context.other_card:is_suit("Diamonds") then
-                SMODS.scale_card(card, {
-                    ref_table = card.ability.extra,
-                    ref_value = "eor",
-                    scalar_value = "eor_mod",
-                    message_colour = G.C.MONEY,
-                })
+                return {
+                    func = function ()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "eor",
+                            scalar_value = "eor_mod",
+                            message_colour = G.C.MONEY,
+                        })
+                    end
+                }
             end
         end
         if context.forcetrigger then
-            card.ability.extra.eor = lenient_bignum(card.ability.extra.eor) + lenient_bignum(card.ability.extra.eor_mod)
-                return {
-                    dollars = lenient_bignum(card.ability.extra.eor),
-                }
+            return {
+                func = function ()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "eor",
+                        scalar_value = "eor_mod",
+                        no_message = true
+                    })
+                end,
+                dollars = lenient_bignum(card.ability.extra.eor),
+            }
         end
     end,
 
@@ -625,12 +647,16 @@ SMODS.Joker{ --Kings Council
                     message = localize('k_reset')
                 }
             elseif to_big(#context.scoring_hand) > to_big(2) then
-                SMODS.scale_card(card, {
-                    ref_table = card.ability.extra,
-                    ref_value = "xmult",
-                    scalar_value = "xmult_mod",
-                    message_colour = G.C.RED,
-                })
+                return {
+                    func = function ()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "xmult",
+                            scalar_value = "xmult_mod",
+                            message_colour = G.C.RED,
+                        })
+                    end
+                }
             end
         end
         if context.cardarea == G.jokers and context.joker_main  then
@@ -646,17 +672,17 @@ SMODS.Joker{ --Kings Council
             end
         end
         if context.forcetrigger then
-            card.ability.extra.xmult = (card.ability.extra.xmult) + card.ability.extra.xmult_mod
-            if to_big(card.ability.extra.xmult) > to_big(0) then
-                return {
+            return {
+                func = function ()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "xmult",
+                        scalar_value = "xmult_mod",
+                        no_message = true
+                    })
+                end,
                 Xmult = lenient_bignum(card.ability.extra.xmult)
-                }
-            else
-                return {
-                    Xmult = 0,
-                    card_eval_status_text(card, "extra", nil, nil, nil, { message = "X0 Mult", colour = G.C.RED })
-                }
-            end
+            }
         end
     end
 }

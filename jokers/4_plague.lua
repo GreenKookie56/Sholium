@@ -156,23 +156,36 @@ SMODS.Joker{ --Bioweapon
         if context.end_of_round and context.game_over == false and context.main_eval  and not context.blueprint then
             return {
                 func = function()
-                    card.ability.extra.minus = lenient_bignum(card.ability.extra.minus + card.ability.extra.minusmod)
-                    return true
-                end,
-                message = localize('k_upgrade_ex'),
-                extra = {
-                    func = function()
-                        card.ability.extra.times = lenient_bignum(card.ability.extra.times + card.ability.extra.timesmod)
-                        return true
-                    end,
-                    colour = G.C.GREEN
-                }
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "times",
+                        scalar_value = "timesmod",
+                    })
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "minus",
+                        scalar_value = "minusmod",
+                        no_message = true
+                    })
+                end
             }
         end
 		if context.forcetrigger then
-            card.ability.extra.minus = lenient_bignum(card.ability.extra.minus + card.ability.extra.minusmod)
-			card.ability.extra.times = lenient_bignum(card.ability.extra.times + card.ability.extra.timesmod)
 			return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "times",
+                        scalar_value = "timesmod",
+                        no_message = true
+                    })
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "minus",
+                        scalar_value = "minusmod",
+                        no_message = true
+                    })
+                end,
                 mult = lenient_bignum(-card.ability.extra.minus),
 				Xmult = lenient_bignum(card.ability.extra.times),
 			}
@@ -387,17 +400,28 @@ SMODS.Joker{ --Parasite
         end
         if context.before and context.cardarea == G.jokers and not context.blueprint then
             if G.GAME.current_round.hands_left == 0 then
-                SMODS.scale_card(card, {
-                    ref_table = card.ability.extra,
-                    ref_value = "mult",
-                    scalar_value = "mod",
-                    message_colour = G.C.RED,
-                })
+                return {
+                    func = function()
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "mult",
+                            scalar_value = "mod",
+                            message_colour = G.C.RED,
+                        })
+                    end
+                }
             end
         end
         if context.forcetrigger then
-            card.ability.extra.mult = lenient_bignum(card.ability.extra.mult + card.ability.extra.mod)
             return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "mod",
+                        no_message = true
+                    })
+                end,
                 mult = lenient_bignum(card.ability.extra.mult)
             }
         end
@@ -414,7 +438,7 @@ SMODS.Joker{ --Prion
     loc_txt = {
         ['name'] = 'Prion',
         ['text'] = {
-            [1] = '{C:green}#1# in #2#{} chance to {C:attention}-1{} {C:dark_edition}Ante{}',
+            [1] = '{C:green}#1# in #2#{} chance to {C:attention}-#3#{} {C:dark_edition}Ante{}',
             [2] = 'when {C:attention}Boss Blind{} is defeated'
         },
         ['unlock'] = {
@@ -441,7 +465,7 @@ SMODS.Joker{ --Prion
 
     loc_vars = function(self, info_queue, card)
         local new_numerator, new_denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'j_sholium_prion') 
-        return {vars = {new_numerator, new_denominator}}
+        return {vars = {new_numerator, new_denominator, math.floor(card.ability.extra.ante_value)}}
     end,
 
     calculate = function(self, card, context)
@@ -449,7 +473,7 @@ SMODS.Joker{ --Prion
             if true then
                 if SMODS.pseudorandom_probability(card, 'group_0_ebc71fee', 1, card.ability.extra.odds, 'j_sholium_prion', false) then
               SMODS.calculate_effect({func = function()
-                    local mod = -card.ability.extra.ante_value
+                    local mod = -math.floor(card.ability.extra.ante_value)
 		ease_ante(mod)
 		G.E_MANAGER:add_event(Event({
 			func = function()
@@ -465,7 +489,7 @@ SMODS.Joker{ --Prion
         end
         if context.forcetrigger then
               SMODS.calculate_effect({func = function()
-                    local mod = -card.ability.extra.ante_value
+                    local mod = -math.floor(card.ability.extra.ante_value)
 		ease_ante(mod)
 		G.E_MANAGER:add_event(Event({
 			func = function()

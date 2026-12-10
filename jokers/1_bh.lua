@@ -141,13 +141,16 @@ SMODS.Joker{ --Giganotosaurus
                 if c:is_suit("Spades") and suits["S"] ~= true then
                     suits["S"] = true
                     count = count + 1
-                elseif c:is_suit("Hearts") and suits["H"] ~= true then
+                end
+                if c:is_suit("Hearts") and suits["H"] ~= true then
                     suits["H"] = true
                     count = count + 1
-                elseif c:is_suit("Diamonds") and suits["D"] ~= true then
+                end
+                if c:is_suit("Diamonds") and suits["D"] ~= true then
                     suits["D"] = true
                     count = count + 1
-                elseif c:is_suit("Clubs") and suits["C"] ~= true then
+                end
+                if c:is_suit("Clubs") and suits["C"] ~= true then
                     suits["C"] = true
                     count = count + 1
                 end
@@ -218,12 +221,16 @@ SMODS.Joker{ --Megalodon
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play  and not context.blueprint then
             if SMODS.get_enhancements(context.other_card)["m_bonus"] == true then
-                SMODS.scale_card(card,{
-                    ref_table = card.ability.extra,
-                    ref_value = "chips",
-                    scalar_value = "scale",
-                    message_colour = G.C.BLUE,
-                })
+                return {
+                    func = function()
+                        SMODS.scale_card(card,{
+                            ref_table = card.ability.extra,
+                            ref_value = "chips",
+                            scalar_value = "scale",
+                            message_colour = G.C.BLUE,
+                        })
+                    end
+                }
             end
         end
         if context.cardarea == G.jokers and context.joker_main  then
@@ -232,8 +239,15 @@ SMODS.Joker{ --Megalodon
             }
         end
         if context.forcetrigger then
-            card.ability.extra.chips = lenient_bignum(card.ability.extra.chips + card.ability.extra.scale)
             return {
+                func = function()
+                    SMODS.scale_card(card,{
+                        ref_table = card.ability.extra,
+                        ref_value = "chips",
+                        scalar_value = "scale",
+                        no_message = true
+                    })
+                end,
                 x_chips = lenient_bignum(card.ability.extra.chips),
             }
         end

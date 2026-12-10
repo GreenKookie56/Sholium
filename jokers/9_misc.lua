@@ -257,7 +257,7 @@ SMODS.Joker{ --Issimo
       end,
 
     loc_vars = function(self, info_queue, card)
-        return {vars = {card.ability.extra.ante, card.ability.extra.cash}}
+        return {vars = {math.floor(card.ability.extra.ante), card.ability.extra.cash}}
     end,
 
     calculate = function(self, card, context)
@@ -266,7 +266,7 @@ SMODS.Joker{ --Issimo
                     dollars = card.ability.extra.cash,
                     extra = {
                         func = function()
-                    local mod = card.ability.extra.ante
+                    local mod = math.floor(card.ability.extra.ante)
 		ease_ante(mod)
 		G.E_MANAGER:add_event(Event({
 			func = function()
@@ -975,17 +975,28 @@ end)() or (function()
     
     return suitCount >= 1
 end)())) then
-            SMODS.scale_card(card, {
-                ref_table = card.ability.extra,
-                ref_value = "mult",
-                scalar_value = "scale",
-                message_colour = G.C.LEGENDARY,
-            })
+            return {
+                func = function ()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "scale",
+                        message_colour = G.C.LEGENDARY,
+                    })
+                end
+            }
             end
         end
         if context.forcetrigger then
-            card.ability.extra.mult = (card.ability.extra.mult) + card.ability.extra.scale
             return {
+                func = function ()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "scale",
+                        no_message = true
+                    })
+                end,
                 emult = card.ability.extra.mult
             }
         end
