@@ -777,15 +777,17 @@ SMODS.Joker{ --tb1 burny stuff
                 }
         end
 		if context.forcetrigger then
-                return {
+            return {
+                func = function ()
                     SMODS.scale_card(card, {
                         ref_table = card.ability.extra,
                         ref_value = "xmult",
                         scalar_value = "xmult_mod",
                         no_message = true
-                    }),
-                    Xmult = card.ability.extra.xmult
-                }
+                    })
+                end,
+                Xmult = card.ability.extra.xmult
+            }
 		end
         if context.end_of_round and context.main_eval and G.GAME.blind.boss and not context.blueprint then
             card.ability.extra.xmult = 1

@@ -328,7 +328,7 @@ SMODS.Joker{ --Cobblestone Generator
                         ref_table = card.ability.extra,
                         ref_value = "chips",
                         scalar_value = "chipsmod",
-                        message_colour = G.C.BLUE
+                        no_message = true
                     })
                 end,
                 chips = lenient_bignum(card.ability.extra.chips)
@@ -510,7 +510,7 @@ SMODS.Joker{ --Solo
                         ref_table = card.ability.extra,
                         ref_value = "mult",
                         scalar_value = "mult_mod",
-                        message_colour = G.C.RED
+                        no_message = true
                     })
                 end,
                 mult = lenient_bignum(card.ability.extra.mult)
@@ -1589,7 +1589,7 @@ SMODS.Joker{ --cleric
                         ref_table = card.ability.extra,
                         ref_value = "xmult",
                         scalar_value = "xmult_mod",
-                        message_colour = G.C.RED
+                        no_message = true
                     })
                 end,
                 Xmult = lenient_bignum(card.ability.extra.xmult)

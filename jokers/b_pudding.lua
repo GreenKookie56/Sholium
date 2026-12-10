@@ -405,7 +405,7 @@ SMODS.Joker{ --King George
                         ref_table = card.ability.extra,
                         ref_value = "eor",
                         scalar_value = "eor_mod",
-                        message_colour = G.C.MONEY,
+                        no_message = true
                     })
                 end,
                 dollars = lenient_bignum(card.ability.extra.eor),
@@ -678,7 +678,7 @@ SMODS.Joker{ --Kings Council
                         ref_table = card.ability.extra,
                         ref_value = "xmult",
                         scalar_value = "xmult_mod",
-                        message_colour = G.C.RED,
+                        no_message = true
                     })
                 end,
                 Xmult = lenient_bignum(card.ability.extra.xmult)

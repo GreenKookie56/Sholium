@@ -994,7 +994,7 @@ end)())) then
                         ref_table = card.ability.extra,
                         ref_value = "mult",
                         scalar_value = "scale",
-                        message_colour = G.C.LEGENDARY,
+                        no_message = true
                     })
                 end,
                 emult = card.ability.extra.mult
