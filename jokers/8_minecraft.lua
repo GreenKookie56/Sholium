@@ -525,7 +525,7 @@ SMODS.Joker{ --Party
     config = {
         extra = {
             chips = 0,
-            jokercount = 0
+            chipsmod = 3
         }
     },
     loc_txt = {
@@ -533,7 +533,7 @@ SMODS.Joker{ --Party
         ['text'] = {
             [1] = 'If the total amount of played and scoring cards',
             [2] = '{C:attention}exceeds{} that of owned Jokers,',
-            [3] = 'This Joker gains {C:blue}3x{} the amount of',
+            [3] = 'This Joker gains {C:blue}#2#x{} the amount of',
             [4] = 'owned Jokers to {C:blue}Chips{}',
             [5] = '{C:inactive}(Currently {}{C:blue}+#1#{}{C:inactive} Chips){}'
         },
@@ -561,7 +561,7 @@ SMODS.Joker{ --Party
     
     loc_vars = function(self, info_queue, card)
         
-        return {vars = {card.ability.extra.chips, #(G.jokers and (G.jokers and G.jokers.cards or {}) or {})}}
+        return {vars = {card.ability.extra.chips, card.ability.extra.chipsmod}}
     end,
     
     calculate = function(self, card, context)
@@ -569,10 +569,14 @@ SMODS.Joker{ --Party
             if to_big(#context.scoring_hand) > to_big(#(G.jokers and G.jokers.cards or {})) then
                 return {
                     func = function()
-                        card.ability.extra.chips = (card.ability.extra.chips) + (#(G.jokers and G.jokers.cards or {})) * 3
-                        return true
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "chips",
+                            scalar_value = "chipsmod",
+                            scalar_factor = #(G.jokers and G.jokers.cards or {}),
+                            message_colour = G.C.BLUE
+                        })
                     end,
-                    message = localize('k_upgrade_ex')
                 }
             end
         end
@@ -582,8 +586,16 @@ SMODS.Joker{ --Party
             }
         end
         if context.forcetrigger then
-            card.ability.extra.chips = (card.ability.extra.chips) + (#(G.jokers and G.jokers.cards or {})) * 3
             return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "chips",
+                        scalar_value = "chipsmod",
+                        scalar_factor = #(G.jokers and G.jokers.cards or {}),
+                        message_colour = G.C.BLUE
+                    })
+                end,
                 chips = lenient_bignum(card.ability.extra.chips)
             }
         end
@@ -1870,8 +1882,13 @@ SMODS.Joker{ --vindicator
                     
                     if target_joker then
                         local joker_sell_value = target_joker.sell_cost or 0
-                        local sell_value_gain = joker_sell_value * card.ability.extra.multiplier
-                        card.ability.extra.xmult = card.ability.extra.xmult + sell_value_gain
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "xmult",
+                            scalar_value = "multiplier",
+                            scalar_factor = joker_sell_value,
+                            no_message = true
+                        })
                         target_joker.getting_sliced = true
                         G.E_MANAGER:add_event(Event({
                             func = function()
@@ -1905,8 +1922,13 @@ SMODS.Joker{ --vindicator
                     
                     if target_joker then
                         local joker_sell_value = target_joker.sell_cost or 0
-                        local sell_value_gain = joker_sell_value * card.ability.extra.multiplier
-                        card.ability.extra.xmult = card.ability.extra.xmult + sell_value_gain
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "xmult",
+                            scalar_value = "multiplier",
+                            scalar_factor = joker_sell_value,
+                            no_message = true
+                        })
                         target_joker.getting_sliced = true
                         G.E_MANAGER:add_event(Event({
                             func = function()

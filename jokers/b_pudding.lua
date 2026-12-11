@@ -191,15 +191,27 @@ SMODS.Joker{ --Loaf
             local chips_value = card.ability.extra.chips
             return {
                 func = function()
-                    card.ability.extra.chips = (card.ability.extra.chips) + ((G.GAME.current_round.hands_left or 0) + (G.GAME.current_round.discards_left or 0)) * card.ability.extra.chips_mod
-                    return true
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "chips",
+                        scalar_value = "chips_mod",
+                        scalar_factor = (G.GAME.current_round.hands_left or 0) + (G.GAME.current_round.discards_left or 0),
+                        message_colour = G.C.BLUE
+                    })
                 end,
-                message = localize('k_upgrade_ex')
             }
         end
         if context.forcetrigger then
-            card.ability.extra.chips = (card.ability.extra.chips) + ((G.GAME.current_round.hands_left or 0) + (G.GAME.current_round.discards_left or 0)) * card.ability.extra.chips_mod
             return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "chips",
+                        scalar_value = "chips_mod",
+                        scalar_factor = (G.GAME.current_round.hands_left or 0) + (G.GAME.current_round.discards_left or 0),
+                        message_colour = G.C.BLUE
+                    })
+                end,
                 chips = lenient_bignum(card.ability.extra.chips)
             }
         end

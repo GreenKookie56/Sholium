@@ -132,6 +132,7 @@ SMODS.Joker{ --Rotation Matrix
     config = {
         extra = {
             mult = 1.0471975512,
+            multmod = 2,
             immutable = {
                 current = 1
             }
@@ -142,7 +143,7 @@ SMODS.Joker{ --Rotation Matrix
         ['text'] = {
             [1] = 'If played hand has exactly',
             [2] = '{C:attention}#1#{} scoring card(s),',
-            [3] = 'this Joker gains {C:red}+2pi/3{} Mult',
+            [3] = 'this Joker gains {C:red}+#3#pi/3{} Mult',
             [4] = 'and rotates requirement',
             [5] = 'to the next option {C:inactive}(1 -> 3 -> 5){}',
             [6] = '{C:inactive}(Currently approximately{} {C:red}+#2#{} {C:inactive}Mult){}'
@@ -171,7 +172,7 @@ SMODS.Joker{ --Rotation Matrix
     
     loc_vars = function(self, info_queue, card)
         
-        return {vars = {card.ability.extra.immutable.current, card.ability.extra.mult}}
+        return {vars = {card.ability.extra.immutable.current, card.ability.extra.mult, card.ability.extra.multmod}}
     end,
     
     calculate = function(self, card, context)
@@ -180,25 +181,40 @@ SMODS.Joker{ --Rotation Matrix
                 return {
                     func = function ()
                         card.ability.extra.immutable.current = 3
-                        card.ability.extra.mult = lenient_bignum(card.ability.extra.mult) + 2.09439510239
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "mult",
+                            scalar_value = "multmod",
+                            scalar_factor = 1.0471975512,
+                            message_colour = G.C.RED
+                        })
                     end,
-                    message = localize('k_upgrade_ex'),
                 }
             elseif (to_big(#context.scoring_hand) == to_big(3) and to_big((card.ability.extra.immutable.current or 0)) == to_big(3)) then
                 return {
                     func = function ()
                         card.ability.extra.immutable.current = 5
-                        card.ability.extra.mult = lenient_bignum(card.ability.extra.mult) + 2.09439510239
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "mult",
+                            scalar_value = "multmod",
+                            scalar_factor = 1.0471975512,
+                            message_colour = G.C.RED
+                        })
                     end,
-                    message = localize('k_upgrade_ex'),
                 }
             elseif (to_big(#context.scoring_hand) == to_big(5) and to_big((card.ability.extra.immutable.current or 0)) == to_big(5)) then
                 return {
                     func = function ()
                         card.ability.extra.immutable.current = 1
-                        card.ability.extra.mult = lenient_bignum(card.ability.extra.mult) + 2.09439510239
+                        SMODS.scale_card(card, {
+                            ref_table = card.ability.extra,
+                            ref_value = "mult",
+                            scalar_value = "multmod",
+                            scalar_factor = 1.0471975512,
+                            message_colour = G.C.RED
+                        })
                     end,
-                    message = localize('k_upgrade_ex'),
                 }
             end
         end
@@ -210,7 +226,13 @@ SMODS.Joker{ --Rotation Matrix
         if context.forcetrigger then
             return {
                 func = function ()
-                    card.ability.extra.mult = lenient_bignum(card.ability.extra.mult) + 2.09439510239
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "multmod",
+                        scalar_factor = 1.0471975512,
+                        message_colour = G.C.RED
+                    })
                 end,
                 mult = lenient_bignum(card.ability.extra.mult)
             }
