@@ -855,7 +855,16 @@ SMODS.Joker{ --Nahuatl Joker
                     return true
                 end
             }))
-            card.ability.extra.mult = lenient_bignum(card.ability.extra.mult + card.ability.extra.mod)
+            return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "mod",
+                        message_colour = G.C.RED
+                    })
+                end
+            }
         end
         if context.cardarea == G.jokers and context.joker_main then
             return {
@@ -863,8 +872,15 @@ SMODS.Joker{ --Nahuatl Joker
             }
         end
         if context.forcetrigger then
-            card.ability.extra.mult = lenient_bignum(card.ability.extra.mult + card.ability.extra.mod)
             return {
+                func = function()
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "mult",
+                        scalar_value = "mod",
+                        message_colour = G.C.RED
+                    })
+                end,
                 mult = lenient_bignum(card.ability.extra.mult)
             }
         end
