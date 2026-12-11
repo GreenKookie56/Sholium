@@ -515,9 +515,9 @@ SMODS.Joker{ --Flavored Trades
     loc_txt = {
         ['name'] = 'Flavored Trades',
         ['text'] = {
-            [1] = 'At the end of shop, this Joker',
-            [2] = 'gains {C:blue}+#3#{} Chip(s) for each {C:money}${} of',
-            [3] = 'sell value of all held {C:attention}Jokers{}',
+            [1] = 'This Joker gains {C:blue}+#3#{} Chip(s)',
+            [2] = 'for each held {C:attention}Joker{}\'s sell value',
+            [3] = 'at the end of round',
             [4] = '{C:inactive}(Currently {}{C:blue}+#1#{} {C:inactive}Chips, increases by {}{C:blue}+#2#{}{C:inactive}){}'
         },
         ['unlock'] = {
@@ -592,7 +592,7 @@ SMODS.Joker{ --Flavored Trades
                     ref_value = "chips",
                     scalar_value = "chipsmod",
                     scalar_factor = total,
-                    message_colour = G.C.BLUE
+                    no_message = true
                 }),
                 chips = lenient_bignum(card.ability.extra.chips)
             }

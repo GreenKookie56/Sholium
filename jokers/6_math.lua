@@ -231,7 +231,7 @@ SMODS.Joker{ --Rotation Matrix
                         ref_value = "mult",
                         scalar_value = "multmod",
                         scalar_factor = 1.0471975512,
-                        message_colour = G.C.RED
+                        no_message = true
                     })
                 end,
                 mult = lenient_bignum(card.ability.extra.mult)

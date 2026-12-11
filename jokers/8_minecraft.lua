@@ -593,7 +593,7 @@ SMODS.Joker{ --Party
                         ref_value = "chips",
                         scalar_value = "chipsmod",
                         scalar_factor = #(G.jokers and G.jokers.cards or {}),
-                        message_colour = G.C.BLUE
+                        no_message = true
                     })
                 end,
                 chips = lenient_bignum(card.ability.extra.chips)
@@ -890,7 +890,7 @@ SMODS.Joker{ --Nahuatl Joker
                         ref_table = card.ability.extra,
                         ref_value = "mult",
                         scalar_value = "mod",
-                        message_colour = G.C.RED
+                        no_message = true
                     })
                 end,
                 mult = lenient_bignum(card.ability.extra.mult)

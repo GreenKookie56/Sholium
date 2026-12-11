@@ -209,7 +209,7 @@ SMODS.Joker{ --Loaf
                         ref_value = "chips",
                         scalar_value = "chips_mod",
                         scalar_factor = (G.GAME.current_round.hands_left or 0) + (G.GAME.current_round.discards_left or 0),
-                        message_colour = G.C.BLUE
+                        no_message = true
                     })
                 end,
                 chips = lenient_bignum(card.ability.extra.chips)
