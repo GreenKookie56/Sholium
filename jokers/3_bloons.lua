@@ -509,14 +509,15 @@ SMODS.Joker{ --Flavored Trades
     config = {
         extra = {
             chips = 0,
+            chipsmod = 1,
         }
     },
     loc_txt = {
         ['name'] = 'Flavored Trades',
         ['text'] = {
-            [1] = 'This Joker gains {C:blue}Chips{} equals',
-            [2] = 'the sell value of all held {C:attention}Jokers{}',
-            [3] = 'at the end of shop',
+            [1] = 'At the end of shop, this Joker',
+            [2] = 'gains {C:blue}+#3#{} Chip(s) for each {C:money}${} of',
+            [3] = 'sell value of all held {C:attention}Jokers{}',
             [4] = '{C:inactive}(Currently {}{C:blue}+#1#{} {C:inactive}Chips, increases by {}{C:blue}+#2#{}{C:inactive}){}'
         },
         ['unlock'] = {
@@ -554,7 +555,7 @@ SMODS.Joker{ --Flavored Trades
             for k, v in ipairs(G.jokers and G.jokers.cards or {}) do
                 total = total + v.sell_cost
             end
-        return {vars = {card.ability.extra.chips, total}}
+        return {vars = {card.ability.extra.chips, total * card.ability.extra.chipsmod, card.ability.extra.chipsmod}}
     end,
 
     calculate = function(self, card, context)
@@ -565,9 +566,14 @@ SMODS.Joker{ --Flavored Trades
             end
             return {
                 func = function()
-                    card.ability.extra.chips = card.ability.extra.chips + total
-                end,
-                message = localize('k_upgrade_ex'),
+                    SMODS.scale_card(card, {
+                        ref_table = card.ability.extra,
+                        ref_value = "chips",
+                        scalar_value = "chipsmod",
+                        scalar_factor = total,
+                        message_colour = G.C.BLUE
+                    })
+                end
             }
         end
         if context.joker_main and context.cardarea == G.jokers then
@@ -580,8 +586,14 @@ SMODS.Joker{ --Flavored Trades
             for k, v in ipairs(G.jokers and G.jokers.cards or {}) do
                 total = total + v.sell_cost
             end
-            card.ability.extra.chips = card.ability.extra.chips + total
             return {
+                SMODS.scale_card(card, {
+                    ref_table = card.ability.extra,
+                    ref_value = "chips",
+                    scalar_value = "chipsmod",
+                    scalar_factor = total,
+                    message_colour = G.C.BLUE
+                }),
                 chips = lenient_bignum(card.ability.extra.chips)
             }
         end

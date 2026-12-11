@@ -412,9 +412,9 @@ return {
 			},
 			j_sholium_flavoredtrades = {
 				text = {
-					"離開商店時，這張小丑",
-					"獲得等同於所有",
-					"小丑出售價值的{C:blue}籌碼{}",
+					"離開商店時，",
+					"所有小丑每{C:money}${}出售價值",
+					"給予這張小丑{C:blue}+#3#{}籌碼",
 					"{C:inactive}(目前{}{C:blue}+#1#{}{C:inactive}籌碼，下次成長{}{C:blue}+#1#{}{C:inactive}){}",
 				},
 			},
@@ -755,7 +755,7 @@ return {
 				text = {
 					"若打出並計分的牌數量",
 					"{C:attention}大於{}擁有的小丑數量，",
-					"這張小丑獲得{C:blue}3{}倍",
+					"這張小丑獲得{C:blue}#2#{}倍",
                     "小丑數量的{C:blue}籌碼{}",
 					"{C:inactive}(目前{}{C:blue}+#1#{}{C:inactive}籌碼){}",
 				},
@@ -1034,7 +1034,7 @@ return {
 				name = "旋轉矩陣",
 				text = {
 					"若打出並計分的牌為剛好{C:attention}#1#{}張，",
-					"這張小丑獲得{C:red}+2pi/3{}倍率",
+					"這張小丑獲得{C:red}+#3#pi/3{}倍率",
 					"並旋轉所需的牌數{C:inactive}(1->3->5){}",
 					"{C:inactive}(目前大約{}{C:red}+#2#{}{C:inactive}倍率){}",
  				},
