@@ -517,7 +517,7 @@ SMODS.Joker{ --Flavored Trades
         ['text'] = {
             [1] = 'This Joker gains {C:blue}+#3#{} Chip(s)',
             [2] = 'for each held {C:attention}Joker{}\'s sell value',
-            [3] = 'at the end of round',
+            [3] = 'at the end of shop',
             [4] = '{C:inactive}(Currently {}{C:blue}+#1#{} {C:inactive}Chips, increases by {}{C:blue}+#2#{}{C:inactive}){}'
         },
         ['unlock'] = {
