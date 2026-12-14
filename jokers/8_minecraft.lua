@@ -1166,13 +1166,9 @@ SMODS.Joker{ --fletcher
         if context.cardarea == G.jokers and context.joker_main  then
             if to_big(card.ability.extra.played) >= to_big(card.ability.extra.req) then
                 local dollar = math.floor(card.ability.extra.played / card.ability.extra.req)
+                card.ability.extra.played = math.max(0, card.ability.extra.played - (dollar * card.ability.extra.req))
                 return {
-                    func = function()
-                        ease_dollars(dollar * card.ability.extra.money)
-                        card.ability.extra.played = card.ability.extra.played - (dollar * card.ability.extra.req)
-                    return true
-                    end,
-                    card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = "$"..tostring(dollar * card.ability.extra.money), colour = G.C.MONEY})
+                    dollars = lenient_bignum(dollar * card.ability.extra.money)
                 }
             end
         end
@@ -1223,21 +1219,13 @@ SMODS.Joker{ --mason
         if context.individual and context.cardarea == G.play  then
             if SMODS.get_enhancements(context.other_card)["m_stone"] == true then
                 return {
-                    func = function()
-                        ease_dollars(card.ability.extra.money)
-                        return true
-                    end,
-                    message = "$"..tostring(card.ability.extra.money), colour = G.C.MONEY
+                    dollars = lenient_bignum(card.ability.extra.money)
                 }
             end
         end
         if context.forcetrigger then
             return {
-                func = function()
-                    ease_dollars(card.ability.extra.money)
-                    return true
-                end,
-                message = "$"..tostring(card.ability.extra.money), colour = G.C.MONEY
+                dollars = lenient_bignum(card.ability.extra.money)
             }
         end
     end
@@ -2640,16 +2628,7 @@ SMODS.Joker{ --elderguardian
         if context.individual and context.cardarea == G.play  then
             if (context.other_card:get_id() == 3) or (context.other_card:get_id() == 6) or (context.other_card:get_id() == 9) then
                 return {
-                    
-                    func = function()
-                        
-                        local current_dollars = G.GAME.dollars
-                        local target_dollars = G.GAME.dollars + card.ability.extra.money
-                        local dollar_value = target_dollars - current_dollars
-                        ease_dollars(dollar_value)
-                        card_eval_status_text(context.other_card or card, 'extra', nil, nil, nil, {message = "$"..tostring(card.ability.extra.money), colour = G.C.MONEY})
-                        return true
-                    end
+                    dollars = lenient_bignum(card.ability.extra.money)
                 }
             end
         end

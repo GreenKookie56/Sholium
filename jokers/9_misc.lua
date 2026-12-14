@@ -642,11 +642,7 @@ SMODS.Joker{ --Cat Owl
     calculate = function(self, card, context)
         if context.pseudorandom_result and context.result or context.forcetrigger then
             return {
-                func = function ()
-                    ease_dollars(lenient_bignum(card.ability.extra.money))
-                    return true
-                end,
-                message = "$"..tostring(lenient_bignum(card.ability.extra.money)), colour = G.C.MONEY
+                dollars = card.ability.extra.money
             }
         end
     end

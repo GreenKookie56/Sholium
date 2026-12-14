@@ -111,7 +111,7 @@ SMODS.Joker{ --Gold Seal
     calculate = function(self, card, context)
         if context.cardarea == G.jokers and context.joker_main or context.forcetrigger then
                 return {
-                    dollars = card.ability.extra.dollars
+                    dollars = lenient_bignum(card.ability.extra.dollars)
                 }
         end
     end,
