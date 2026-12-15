@@ -287,34 +287,39 @@ SMODS.Joker{ --Catasaurus
 
     calculate = function(self, card, context)
         if context.joker_main then
-            for i = 1, 7 do -- bloonlatro goated mod go play it, i can't figure out how to code any of this lmao
-                if SMODS.pseudorandom_probability(card, 'group_0_7cec881a', 1, card.ability.extra.odds, 'j_sholium_catasaurus', false) then
-                    mult = mod_mult(mult * card.ability.extra.Xmult)
-                    update_hand_text( { delay = 0 }, { mult = mult } )
-                    G.E_MANAGER:add_event(Event({
-                        func = function()
-                            play_sound('multhit2')
-                            return true
+            return {
+                func = function()
+                    for i = 1, 7 do
+                        if SMODS.pseudorandom_probability(card, 'group_0_7cec881a', 1, card.ability.extra.odds, 'j_sholium_catasaurus', false) then
+                            -- mult = mod_mult(mult * card.ability.extra.Xmult)
+                            -- update_hand_text( { delay = 0 }, { mult = mult } )
+                            -- G.E_MANAGER:add_event(Event({
+                            --     func = function()
+                            --         play_sound('multhit2')
+                            --         return true
+                            --     end
+                            -- }))
+                            -- card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {
+                            --     message = localize{
+                            --         type = 'variable',
+                            --         key = 'a_xmult',
+                            --         vars = {card.ability.extra.Xmult},
+                            --     }, 
+                            --     colour = G.C.RED
+                            -- })
+                            SMODS.calculate_effect({Xmult = card.ability.extra.Xmult}, card)
+                        else
+                            G.E_MANAGER:add_event(Event({
+                                func = function()
+                                    play_sound('tarot2', 1, 0.4)
+                                    return true
+                                end
+                            }))
+                            card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_nope_ex')})
                         end
-                    }))
-                    card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {
-                        message = localize{
-                            type = 'variable',
-                            key = 'a_xmult',
-                            vars = {card.ability.extra.Xmult},
-                        }, 
-                        colour = G.C.RED
-                    })
-                else
-                    G.E_MANAGER:add_event(Event({
-                        func = function()
-                            play_sound('tarot2', 1, 0.4)
-                            return true
-                        end
-                    }))
-                    card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_nope_ex')})
+                    end
                 end
-            end
+            }
         end
         if context.forcetrigger then
             return {

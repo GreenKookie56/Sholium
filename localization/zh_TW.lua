@@ -636,7 +636,7 @@ return {
 				name = "棒棒糖",
 				text = {
 					"這張小丑被賣出時，",
-					"賦予兩側的小丑{C:dark_edition}多彩{}及{C:dark_edition}易腐{}",
+					"賦予兩側的小丑{C:dark_edition}多彩{}及{C:dark_edition}租賃{}",
 				},
 			},
 			j_sholium_lowtier1 = {
