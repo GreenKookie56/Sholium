@@ -249,7 +249,7 @@ SMODS.Joker{ --lollipop
         ['name'] = 'Lollipop',
         ['text'] = {
             [1] = 'When this card is sold,',
-            [2] = 'apply {C:dark_edition}Polychrome{} and {C:dark_edition}Perishable{}',
+            [2] = 'apply {C:dark_edition}Polychrome{} and {C:dark_edition}Rental{}',
             [3] = 'to adjacent Jokers'
         },
         ['unlock'] = {
@@ -292,11 +292,11 @@ SMODS.Joker{ --lollipop
 				if G.jokers.cards[i] == card then
 					if i > 1 then
 						G.jokers.cards[i - 1]:set_edition({ polychrome = true })
-						G.jokers.cards[i - 1]:set_perishable()
+						G.jokers.cards[i - 1].ability.rental = true
 					end
 					if i < #G.jokers.cards then
 						G.jokers.cards[i + 1]:set_edition({ polychrome = true })
-						G.jokers.cards[i + 1]:set_perishable()
+						G.jokers.cards[i + 1].ability.rental = true
 					end
 				end
 			end

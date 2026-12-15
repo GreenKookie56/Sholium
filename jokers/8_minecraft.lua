@@ -39,10 +39,10 @@ SMODS.Joker{ --mace
         if context.joker_main then
             local low, high = context.scoring_hand[1].base.nominal, context.scoring_hand[1].base.nominal
             for k, v in ipairs(context.scoring_hand) do
-                if v.base.nominal < low then
-                    low = v.base.nominal
-                elseif v.base.nominal > high then
-                    high = v.base.nominal
+                if v:get_id() < low then
+                    low = v:get_id()
+                elseif v:get_id() > high then
+                    high = v:get_id()
                 end
             end
             if high - low > 0 then
